@@ -101,11 +101,11 @@ export default function TransactionsPage() {
               </div>
             )}
 
-            {previewData.length > 0 && (
+            {previewTransactions.length > 0 && (
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-semibold">Preview ({previewData.length} transações)</h3>
-                  <Button onClick={handleImportTransactions} data-testid="confirm-import-button">
+                  <h3 className="font-semibold">Transações ({previewTransactions.length})</h3>
+                  <Button onClick={handleImportAll} data-testid="confirm-import-button">
                     Confirmar Importação
                   </Button>
                 </div>
@@ -119,11 +119,12 @@ export default function TransactionsPage() {
                         <th className="px-4 py-2 text-right text-xs font-medium text-slate-600 dark:text-slate-400">Qtd</th>
                         <th className="px-4 py-2 text-right text-xs font-medium text-slate-600 dark:text-slate-400">Preço</th>
                         <th className="px-4 py-2 text-right text-xs font-medium text-slate-600 dark:text-slate-400">Total</th>
+                        <th className="px-4 py-2 text-center text-xs font-medium text-slate-600 dark:text-slate-400">Ações</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {previewData.map((t, idx) => (
-                        <tr key={idx} className="border-t border-slate-200 dark:border-slate-800">
+                      {previewTransactions.map((t) => (
+                        <tr key={t.id} className="border-t border-slate-200 dark:border-slate-800">
                           <td className="px-4 py-2 text-sm">{new Date(t.date).toLocaleDateString('pt-BR')}</td>
                           <td className="px-4 py-2 text-sm">
                             <span className={`px-2 py-1 rounded text-xs ${
@@ -136,6 +137,61 @@ export default function TransactionsPage() {
                           <td className="px-4 py-2 text-sm text-right">{t.quantity}</td>
                           <td className="px-4 py-2 text-sm text-right">R$ {t.price.toFixed(2)}</td>
                           <td className="px-4 py-2 text-sm text-right">R$ {t.total.toFixed(2)}</td>
+                          <td className="px-4 py-2 text-center">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleRemoveTransaction(t.id)}
+                              data-testid={`remove-transaction-${t.id}`}
+                            >
+                              <Trash size={16} className="text-red-500" />
+                            </Button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {previewDividends.length > 0 && (
+              <div className="space-y-4">
+                <h3 className="font-semibold">Proventos ({previewDividends.length})</h3>
+                <div className="max-h-64 overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-lg">
+                  <table className="w-full">
+                    <thead className="bg-slate-50 dark:bg-slate-800 sticky top-0">
+                      <tr>
+                        <th className="px-4 py-2 text-left text-xs font-medium text-slate-600 dark:text-slate-400">Data</th>
+                        <th className="px-4 py-2 text-left text-xs font-medium text-slate-600 dark:text-slate-400">Ticker</th>
+                        <th className="px-4 py-2 text-left text-xs font-medium text-slate-600 dark:text-slate-400">Tipo</th>
+                        <th className="px-4 py-2 text-left text-xs font-medium text-slate-600 dark:text-slate-400">Descrição</th>
+                        <th className="px-4 py-2 text-right text-xs font-medium text-slate-600 dark:text-slate-400">Valor</th>
+                        <th className="px-4 py-2 text-center text-xs font-medium text-slate-600 dark:text-slate-400">Ações</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {previewDividends.map((d) => (
+                        <tr key={d.id} className="border-t border-slate-200 dark:border-slate-800">
+                          <td className="px-4 py-2 text-sm">{new Date(d.date).toLocaleDateString('pt-BR')}</td>
+                          <td className="px-4 py-2 text-sm font-mono">{d.ticker}</td>
+                          <td className="px-4 py-2 text-sm">
+                            <span className="px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
+                              {d.type === 'jcp' ? 'JCP' : 'Dividendo'}
+                            </span>
+                          </td>
+                          <td className="px-4 py-2 text-sm">{d.description}</td>
+                          <td className="px-4 py-2 text-sm text-right">R$ {d.amount.toFixed(2)}</td>
+                          <td className="px-4 py-2 text-center">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleRemoveDividend(d.id)}
+                              data-testid={`remove-dividend-${d.id}`}
+                            >
+                              <Trash size={16} className="text-red-500" />
+                            </Button>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
