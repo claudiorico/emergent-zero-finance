@@ -32,7 +32,11 @@ export default function PortfolioPage() {
     portfolioId: '',
     ticker: '',
     name: '',
-    targetAllocation: 0
+    targetAllocation: 0,
+    entryPrice: 0,
+    ceilingPrice: 0,
+    rentalStartDate: '',
+    rentalEndDate: ''
   });
   const [searchingTicker, setSearchingTicker] = useState(false);
 
