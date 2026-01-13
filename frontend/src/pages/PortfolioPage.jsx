@@ -20,17 +20,20 @@ const CATEGORIES = [
 ];
 
 export default function PortfolioPage() {
-  const { portfolios, assets, addPortfolio, addAsset, deleteAsset } = usePortfolio();
+  const { portfolios, assets, addPortfolio, addAsset, deleteAsset, updateAsset } = usePortfolio();
+  const { fetchPrice } = usePrice();
   const [showNewPortfolio, setShowNewPortfolio] = useState(false);
   const [showNewAsset, setShowNewAsset] = useState(false);
-  const [newPortfolioName, setNewPortfolioName] = useState('');
+  const [editingAssetId, setEditingAssetId] = useState(null);
+  const [editAllocation, setEditAllocation] = useState(0);
+  const [newPortfolio, setNewPortfolio] = useState({ name: '', category: '' });
   const [newAsset, setNewAsset] = useState({
     portfolioId: '',
     ticker: '',
     name: '',
-    category: '',
     targetAllocation: 0
   });
+  const [searchingTicker, setSearchingTicker] = useState(false);
 
   const handleAddPortfolio = async () => {
     if (!newPortfolioName.trim()) {
