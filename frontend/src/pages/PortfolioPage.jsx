@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -6,23 +6,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { usePortfolio } from '@/contexts/PortfolioContext';
 import { usePrice } from '@/contexts/PriceContext';
+import { useCategories } from '@/hooks/useCategories';
 import { BlurValue, formatCurrency, formatPercent } from '@/components/BlurValue';
-import { Plus, Trash } from '@phosphor-icons/react';
+import { Plus, Trash, Pencil } from '@phosphor-icons/react';
 import { toast } from 'sonner';
-
-const CATEGORIES = [
-  { value: 'variable_income', label: 'Renda Variável' },
-  { value: 'fiis', label: 'Fundos Imobiliários' },
-  { value: 'funds', label: 'Fundos de Investimento' },
-  { value: 'fixed_income', label: 'Renda Fixa' },
-  { value: 'etfs', label: 'ETFs' },
-  { value: 'crypto', label: 'Criptoativos' },
-  { value: 'international', label: 'Internacional' },
-];
 
 export default function PortfolioPage() {
   const { portfolios, assets, addPortfolio, addAsset, deleteAsset, updateAsset } = usePortfolio();
   const { fetchPrice } = usePrice();
+  const { categories } = useCategories();
   const [showNewPortfolio, setShowNewPortfolio] = useState(false);
   const [showNewAsset, setShowNewAsset] = useState(false);
   const [editingAsset, setEditingAsset] = useState(null);
