@@ -68,6 +68,11 @@ export default function AuthPage() {
           <CardDescription className="text-center">
             Gerencie seus investimentos com total privacidade
           </CardDescription>
+          <div className="bg-emerald-50 dark:bg-emerald-900/10 border border-emerald-200 dark:border-emerald-800 rounded-lg p-3 text-center">
+            <p className="text-xs text-emerald-700 dark:text-emerald-400">
+              💡 Modo Demo: Use qualquer email/senha para testar
+            </p>
+          </div>
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="login" className="w-full">
