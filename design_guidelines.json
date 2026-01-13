@@ -1,0 +1,111 @@
+{
+  "identity": {
+    "persona": "E1: The Anti-AI Designer",
+    "mission": "Create a Privacy-First Asset Management App that feels like a 'Swiss Bank in a Botanical Garden'. Mix precision data with organic growth aesthetics.",
+    "principles": [
+      "Fusion: Swiss Grid (Data) + Organic Softness (Trust)",
+      "Privacy is Visible: Use visual cues (locks, shields, blur) to reassure users",
+      "Green is Growth: Use Emerald/Forest greens, not 'Matrix' neon (unless in dark mode)",
+      "Data is Beautiful: Numbers are the hero. Use monospaced fonts for data tables"
+    ]
+  },
+  "theme_strategy": {
+    "mode": "system",
+    "default": "light",
+    "light_theme": {
+      "archetype": "Organic & Earthy",
+      "vibe": "Trust, Wealth, Clarity",
+      "background": "#F8FAFC",
+      "card_bg": "#FFFFFF",
+      "text_primary": "#022C22",
+      "primary_color": "#059669"
+    },
+    "dark_theme": {
+      "archetype": "The Performance Pro",
+      "vibe": "Precision, Focus, Security",
+      "background": "#020617",
+      "card_bg": "#0F172A",
+      "text_primary": "#F8FAFC",
+      "primary_color": "#10B981"
+    }
+  },
+  "typography": {
+    "headings": {
+      "family": "Manrope",
+      "weights": ["600", "700", "800"],
+      "usage": "Page titles, Card headers, Big metrics"
+    },
+    "body": {
+      "family": "Inter",
+      "weights": ["400", "500"],
+      "usage": "General text, labels, navigation"
+    },
+    "data": {
+      "family": "JetBrains Mono",
+      "weights": ["500"],
+      "usage": "Stock prices, Portfolio values, Percentages, Tables"
+    }
+  },
+  "colors": {
+    "primary": {
+      "50": "#ecfdf5",
+      "100": "#d1fae5",
+      "500": "#10b981",
+      "600": "#059669",
+      "700": "#047857",
+      "900": "#064e3b",
+      "950": "#022c22"
+    },
+    "functional": {
+      "success": "#10B981",
+      "warning": "#F59E0B",
+      "error": "#EF4444",
+      "profit": "#059669",
+      "loss": "#DC2626"
+    }
+  },
+  "layout_system": {
+    "grid_strategy": "Bento Grid",
+    "spacing": "Generous (p-6 to p-8 for cards)",
+    "radius": "rounded-xl (0.75rem)",
+    "container": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8",
+    "sidebar": "Fixed left, collapsible on mobile. Glassmorphism effect in dark mode."
+  },
+  "components": {
+    "cards": {
+      "style": "Soft Utility",
+      "light": "bg-white border border-slate-100 shadow-sm hover:shadow-md transition-all",
+      "dark": "bg-slate-900 border border-slate-800 hover:border-emerald-500/30 transition-all"
+    },
+    "buttons": {
+      "primary": "bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium shadow-sm hover:shadow-emerald-500/20",
+      "secondary": "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700"
+    },
+    "charts": {
+      "library": "Recharts (via Shadcn)",
+      "style": "Minimalist lines, gradient fills. Tooltips must be dark in both themes for contrast."
+    }
+  },
+  "privacy_ui_features": {
+    "blur_mode": "Add a global toggle to blur all monetary values (CSS filter: blur(4px)) for public viewing.",
+    "local_storage_badge": "Always visible 'Encrypted Locally' badge in the sidebar or footer.",
+    "zero_knowledge_visuals": "Use lock/shield icons on empty states to reinforce security."
+  },
+  "assets": {
+    "icons": "Phosphor Icons (React)",
+    "images": {
+      "login_bg_dark": "https://images.unsplash.com/photo-1763927348618-f78a86ae4d34?q=85&w=1920&auto=format&fit=crop",
+      "growth_empty_state": "https://images.unsplash.com/photo-1587160571551-fa591892d18d?q=85&w=800&auto=format&fit=crop",
+      "security_empty_state": "https://images.unsplash.com/photo-1696013910376-c56f76dd8178?q=85&w=800&auto=format&fit=crop"
+    }
+  },
+  "universal_guidelines": [
+    "DO NOT use gradients for text.",
+    "DO NOT use 'Inter' for Headings. Use 'Manrope'.",
+    "Ensure all financial data uses tabular nums (font-variant-numeric: tabular-nums).",
+    "Dark mode backgrounds must be Slate-950 (#020617), NOT pure black.",
+    "Use 'sonner' for all toast notifications.",
+    "All interactive elements must have data-testid attributes."
+  ],
+  "instructions_to_main_agent": "You are building a Privacy-First Asset Manager. The user wants a 'Green, Clean, Rounded' aesthetic. \n1. Setup Tailwind with the Emerald color palette.\n2. Install 'Manrope' and 'JetBrains Mono' fonts.\n3. Create the 'Bento Grid' layout for the Dashboard.\n4. Implement the 'Privacy Blur' toggle in the top nav.\n5. Use Recharts for the Portfolio composition.\n6. Ensure all data is mocked for now, but structure the stores (Zustand/Context) to be ready for IndexedDB integration."
+}
