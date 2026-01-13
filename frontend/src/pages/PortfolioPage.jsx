@@ -189,7 +189,7 @@ export default function PortfolioPage() {
       ) : (
         <div className="space-y-6">
           {portfolios.map(portfolio => {
-            const portfolioAssets = assets.filter(a => a.portfolioId === portfolio.id);
+            const portfolioAssets = assets.filter(a => String(a.portfolioId) === String(portfolio.id));
             const totalAllocation = portfolioAssets.reduce((sum, a) => sum + (a.targetAllocation || 0), 0);
 
             return (
