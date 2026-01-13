@@ -39,6 +39,7 @@ export default function PortfolioPage() {
     rentalEndDate: ''
   });
   const [searchingTicker, setSearchingTicker] = useState(false);
+  const [assetMetrics, setAssetMetrics] = useState({});
 
   const handleAddPortfolio = async () => {
     if (!newPortfolio.name.trim() || !newPortfolio.category) {
