@@ -85,6 +85,38 @@ export const PortfolioProvider = ({ children }) => {
   };
 
   const deleteAsset = async (id) => {
+    // Buscar ativo, transações e dividendos antes de deletar
+    const asset = await storage.db.assets.get(id);
+    const assetTransactions = transactions.filter(t => t.assetId === id);
+    const assetDividends = dividends.filter(d => d.assetId === id);
+    
+    // Calcular métricas para histórico
+    let totalInvested = 0;
+    let quantity = 0;
+    
+    assetTransactions.forEach(t => {
+      if (t.type === 'buy') {
+        quantity += t.quantity;
+        totalInvested += t.quantity * t.price;
+      } else if (t.type === 'sell') {
+        quantity -= t.quantity;
+      }
+    });
+    
+    const totalDividends = assetDividends.reduce((sum, d) => sum + (d.amount || 0), 0);
+    
+    // Salvar no histórico
+    await storage.db.assetHistory.add({
+      ...asset,
+      deletedAt: new Date().toISOString(),
+      quantity,
+      totalInvested,
+      totalDividends,
+      transactions: assetTransactions,
+      dividends: assetDividends
+    });
+    
+    // Deletar ativo
     await storage.db.assets.delete(id);
     await loadData();
   };
@@ -94,6 +126,7 @@ export const PortfolioProvider = ({ children }) => {
     assets,
     transactions,
     dividends,
+    assetHistory,
     loading,
     addPortfolio,
     addAsset,
