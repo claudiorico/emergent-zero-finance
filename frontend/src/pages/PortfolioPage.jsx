@@ -11,7 +11,7 @@ import { Plus, Trash } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 
 const CATEGORIES = [
-  { value: 'stocks', label: 'Ações' },
+  { value: 'variable_income', label: 'Renda Variável' },
   { value: 'fiis', label: 'Fundos Imobiliários' },
   { value: 'funds', label: 'Fundos de Investimento' },
   { value: 'fixed_income', label: 'Renda Fixa' },
