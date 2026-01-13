@@ -235,10 +235,20 @@ export default function PortfolioPage() {
             return (
               <Card key={portfolio.id} data-testid={`portfolio-card-${portfolio.id}`} className="border-slate-200 dark:border-slate-800">
                 <CardHeader>
-                  <CardTitle style={{ fontFamily: 'Manrope, sans-serif' }}>{portfolio.name}</CardTitle>
-                  <p className="text-sm text-slate-500">
-                    Alocação total: <BlurValue value={formatPercent(totalAllocation)} />
-                  </p>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle style={{ fontFamily: 'Manrope, sans-serif' }}>{portfolio.name}</CardTitle>
+                      <p className="text-sm text-slate-500 mt-1">
+                        Categoria: {CATEGORIES.find(c => c.value === portfolio.category)?.label || 'Não definida'}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm text-slate-500">Alocação total</p>
+                      <p className="text-2xl font-bold text-emerald-600">
+                        <BlurValue value={formatPercent(totalAllocation)} />
+                      </p>
+                    </div>
+                  </div>
                 </CardHeader>
                 <CardContent>
                   {portfolioAssets.length === 0 ? (
