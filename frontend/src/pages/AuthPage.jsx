@@ -21,7 +21,7 @@ export default function AuthPage() {
     try {
       await login(email, password);
       toast.success('Login realizado com sucesso!');
-      navigate('/dashboard');
+      // O redirect será feito automaticamente pelo PrivateRoute
     } catch (error) {
       toast.error('Erro ao fazer login: ' + error.message);
     }
@@ -34,7 +34,7 @@ export default function AuthPage() {
     try {
       await register(email, password);
       toast.success('Conta criada com sucesso!');
-      navigate('/dashboard');
+      // O redirect será feito automaticamente pelo PrivateRoute
     } catch (error) {
       toast.error('Erro ao criar conta: ' + error.message);
     }
@@ -46,7 +46,7 @@ export default function AuthPage() {
     try {
       await loginWithGoogle();
       toast.success('Login com Google realizado!');
-      navigate('/dashboard');
+      // O redirect será feito automaticamente pelo PrivateRoute
     } catch (error) {
       toast.error('Erro ao fazer login com Google: ' + error.message);
     }
