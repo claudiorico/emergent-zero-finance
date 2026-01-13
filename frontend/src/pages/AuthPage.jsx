@@ -55,7 +55,7 @@ export default function AuthPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-4">
-      <Card className="w-full max-w-md border-slate-200 dark:border-slate-800">
+      <Card className="w-full max-w-md bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
         <CardHeader className="space-y-4">
           <div className="flex justify-center">
             <div className="p-3 bg-emerald-100 dark:bg-emerald-900/20 rounded-2xl">
