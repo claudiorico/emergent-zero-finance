@@ -179,7 +179,7 @@ export default function PortfolioPage() {
       </div>
 
       {portfolios.length === 0 ? (
-        <Card>
+        <Card className="border-slate-200 dark:border-slate-800">
           <CardContent className="py-12 text-center">
             <p className="text-slate-500 dark:text-slate-400">
               Nenhuma carteira cadastrada. Crie sua primeira carteira para começar!
@@ -193,7 +193,7 @@ export default function PortfolioPage() {
             const totalAllocation = portfolioAssets.reduce((sum, a) => sum + (a.targetAllocation || 0), 0);
 
             return (
-              <Card key={portfolio.id} data-testid={`portfolio-card-${portfolio.id}`}>
+              <Card key={portfolio.id} data-testid={`portfolio-card-${portfolio.id}`} className="border-slate-200 dark:border-slate-800">
                 <CardHeader>
                   <CardTitle style={{ fontFamily: 'Manrope, sans-serif' }}>{portfolio.name}</CardTitle>
                   <p className="text-sm text-slate-500">
