@@ -28,16 +28,18 @@ export const PortfolioProvider = ({ children }) => {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [p, a, t, d] = await Promise.all([
+      const [p, a, t, d, h] = await Promise.all([
         storage.db.portfolios.toArray(),
         storage.db.assets.toArray(),
         storage.db.transactions.toArray(),
-        storage.db.dividends.toArray()
+        storage.db.dividends.toArray(),
+        storage.db.assetHistory.toArray()
       ]);
       setPortfolios(p);
       setAssets(a);
       setTransactions(t);
       setDividends(d);
+      setAssetHistory(h);
     } catch (error) {
       console.error('Error loading data:', error);
     }
