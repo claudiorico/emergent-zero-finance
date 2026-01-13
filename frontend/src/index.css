@@ -7,11 +7,11 @@
 @layer base {
   :root {
     --background: 248 250 252;
-    --foreground: 2 44 34;
+    --foreground: 15 23 42;
     --card: 255 255 255;
-    --card-foreground: 2 44 34;
+    --card-foreground: 15 23 42;
     --popover: 255 255 255;
-    --popover-foreground: 2 44 34;
+    --popover-foreground: 15 23 42;
     --primary: 5 150 105;
     --primary-foreground: 255 255 255;
     --secondary: 241 245 249;
