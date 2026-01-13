@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { usePortfolio } from '@/contexts/PortfolioContext';
+import { usePrice } from '@/contexts/PriceContext';
 import { BlurValue, formatCurrency, formatPercent } from '@/components/BlurValue';
 import { Plus, Trash } from '@phosphor-icons/react';
 import { toast } from 'sonner';
