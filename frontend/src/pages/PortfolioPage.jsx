@@ -78,14 +78,34 @@ export default function PortfolioPage() {
       return;
     }
     await addAsset(newAsset);
-    setNewAsset({ portfolioId: '', ticker: '', name: '', targetAllocation: 0 });
+    setNewAsset({ 
+      portfolioId: '', 
+      ticker: '', 
+      name: '', 
+      targetAllocation: 0,
+      entryPrice: 0,
+      ceilingPrice: 0,
+      rentalStartDate: '',
+      rentalEndDate: ''
+    });
     setShowNewAsset(false);
     toast.success('Ativo adicionado com sucesso!');
   };
 
+  const handleEditAsset = (asset) => {
+    setEditingAsset(asset);
+    setShowEditDialog(true);
+  };
+
+  const handleSaveEdit = async () => {
+    await updateAsset(editingAsset.id, editingAsset);
+    setShowEditDialog(false);
+    setEditingAsset(null);
+    toast.success('Ativo atualizado!');
+  };
+
   const handleUpdateAllocation = async (assetId, newAllocation) => {
     await updateAsset(assetId, { targetAllocation: newAllocation });
-    setEditingAssetId(null);
     toast.success('Alocação atualizada!');
   };
 
