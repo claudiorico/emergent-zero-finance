@@ -12,6 +12,7 @@ export async function parseB3File(file) {
         const jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
         
         const transactions = [];
+        const dividends = [];
         
         for (let i = 1; i < jsonData.length; i++) {
           const row = jsonData[i];
@@ -23,21 +24,38 @@ export async function parseB3File(file) {
           if (!dateStr || !operation || !ticker) continue;
           
           const date = parseB3Date(dateStr);
-          const type = operation.toLowerCase().includes('compra') ? 'buy' : 'sell';
+          const operationLower = String(operation).toLowerCase();
           
-          if (quantity && price) {
-            transactions.push({
+          // Detectar proventos
+          if (operationLower.includes('dividendo') || operationLower.includes('jcp') || 
+              operationLower.includes('rendimento') || operationLower.includes('provento')) {
+            dividends.push({
+              id: `div_${Date.now()}_${i}`,
               date: date.toISOString(),
-              type,
               ticker: String(ticker).toUpperCase(),
-              quantity: parseFloat(quantity),
-              price: parseFloat(price),
-              total: parseFloat(total) || (parseFloat(quantity) * parseFloat(price))
+              type: operationLower.includes('jcp') ? 'jcp' : 'dividend',
+              amount: parseFloat(total) || parseFloat(price) || 0,
+              description: operation
             });
+          } else if (operationLower.includes('compra') || operationLower.includes('venda')) {
+            // Transações normais
+            const type = operationLower.includes('compra') ? 'buy' : 'sell';
+            
+            if (quantity && price) {
+              transactions.push({
+                id: `txn_${Date.now()}_${i}`,
+                date: date.toISOString(),
+                type,
+                ticker: String(ticker).toUpperCase(),
+                quantity: parseFloat(quantity),
+                price: parseFloat(price),
+                total: parseFloat(total) || (parseFloat(quantity) * parseFloat(price))
+              });
+            }
           }
         }
         
-        resolve(transactions);
+        resolve({ transactions, dividends });
       } catch (error) {
         reject(new Error('Erro ao processar arquivo: ' + error.message));
       }
