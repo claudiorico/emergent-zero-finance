@@ -1,72 +1,189 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Depends
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
-import uuid
-from datetime import datetime, timezone
-
+from pydantic import BaseModel
+from typing import Optional
+import yfinance as yf
+import aiohttp
+from datetime import datetime, timezone, timedelta
+import firebase_admin
+from firebase_admin import credentials, auth
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
-# MongoDB connection
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
 app = FastAPI()
-
-# Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
+security = HTTPBearer()
 
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+try:
+    if not firebase_admin._apps:
+        firebase_app = firebase_admin.initialize_app()
+        logger.info("Firebase Admin initialized successfully")
+except Exception as e:
+    logger.warning(f"Firebase Admin initialization skipped: {e}")
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+async def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    try:
+        decoded = auth.verify_id_token(credentials.credentials)
+        return decoded
+    except Exception as e:
+        raise HTTPException(status_code=401, detail=f"Authentication failed: {str(e)}")
 
-# Add your routes to the router instead of directly to app
+class PriceResponse(BaseModel):
+    ticker: str
+    price: Optional[float]
+    currency: str
+    timestamp: str
+    change: Optional[float] = None
+    changePercent: Optional[float] = None
+
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "ZeroShare Finance API", "status": "online"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+@api_router.get("/prices/quote/{ticker}", response_model=PriceResponse)
+async def get_stock_price(ticker: str):
+    try:
+        cached = await db.price_cache.find_one(
+            {"ticker": ticker, "timestamp": {"$gte": datetime.now(timezone.utc) - timedelta(minutes=5)}}
+        )
+        
+        if cached:
+            return PriceResponse(
+                ticker=ticker,
+                price=cached['price'],
+                currency=cached.get('currency', 'BRL'),
+                timestamp=cached['timestamp'].isoformat(),
+                change=cached.get('change'),
+                changePercent=cached.get('changePercent')
+            )
+        
+        stock = yf.Ticker(ticker)
+        info = stock.info
+        history = stock.history(period='1d')
+        
+        if history.empty:
+            raise HTTPException(status_code=404, detail=f"Ticker {ticker} not found")
+        
+        current_price = history['Close'].iloc[-1]
+        prev_close = info.get('previousClose', current_price)
+        change = current_price - prev_close
+        change_percent = (change / prev_close * 100) if prev_close else 0
+        
+        price_data = {
+            "ticker": ticker,
+            "price": float(current_price),
+            "currency": info.get('currency', 'BRL'),
+            "change": float(change),
+            "changePercent": float(change_percent),
+            "timestamp": datetime.now(timezone.utc)
+        }
+        
+        await db.price_cache.insert_one(price_data)
+        
+        return PriceResponse(
+            ticker=ticker,
+            price=price_data['price'],
+            currency=price_data['currency'],
+            timestamp=price_data['timestamp'].isoformat(),
+            change=price_data['change'],
+            changePercent=price_data['changePercent']
+        )
+    except Exception as e:
+        logger.error(f"Error fetching price for {ticker}: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
+@api_router.get("/prices/crypto/{symbol}", response_model=PriceResponse)
+async def get_crypto_price(symbol: str):
+    try:
+        cached = await db.price_cache.find_one(
+            {"ticker": symbol, "timestamp": {"$gte": datetime.now(timezone.utc) - timedelta(minutes=5)}}
+        )
+        
+        if cached:
+            return PriceResponse(
+                ticker=symbol,
+                price=cached['price'],
+                currency='USD',
+                timestamp=cached['timestamp'].isoformat(),
+                change=cached.get('change'),
+                changePercent=cached.get('changePercent')
+            )
+        
+        url = f"https://api.coingecko.com/api/v3/simple/price?ids={symbol}&vs_currencies=usd&include_24hr_change=true"
+        async with aiohttp.ClientSession() as session:
+            async with session.get(url) as response:
+                if response.status != 200:
+                    raise HTTPException(status_code=404, detail=f"Crypto {symbol} not found")
+                data = await response.json()
+        
+        if symbol not in data:
+            raise HTTPException(status_code=404, detail=f"Crypto {symbol} not found")
+        
+        price = data[symbol]['usd']
+        change_percent = data[symbol].get('usd_24h_change', 0)
+        
+        price_data = {
+            "ticker": symbol,
+            "price": float(price),
+            "currency": "USD",
+            "change": 0,
+            "changePercent": float(change_percent),
+            "timestamp": datetime.now(timezone.utc)
+        }
+        
+        await db.price_cache.insert_one(price_data)
+        
+        return PriceResponse(
+            ticker=symbol,
+            price=price_data['price'],
+            currency='USD',
+            timestamp=price_data['timestamp'].isoformat(),
+            change=0,
+            changePercent=price_data['changePercent']
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error fetching crypto price for {symbol}: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
 
-# Include the router in the main app
+@api_router.get("/prices/search/{query}")
+async def search_assets(query: str):
+    try:
+        results = []
+        search_query = query.upper()
+        
+        try:
+            ticker = yf.Ticker(search_query)
+            info = ticker.info
+            if info.get('symbol'):
+                results.append({
+                    "ticker": info['symbol'],
+                    "name": info.get('longName', info['symbol']),
+                    "type": "stock"
+                })
+        except:
+            pass
+        
+        return {"results": results[:10]}
+    except Exception as e:
+        logger.error(f"Error searching assets: {str(e)}")
+        return {"results": []}
+
 app.include_router(api_router)
 
 app.add_middleware(
@@ -76,13 +193,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
