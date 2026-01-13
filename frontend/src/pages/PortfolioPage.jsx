@@ -230,6 +230,55 @@ export default function PortfolioPage() {
                     data-testid="asset-allocation-input"
                   />
                 </div>
+                
+                <div className="border-t pt-4">
+                  <h4 className="text-sm font-semibold mb-3 text-slate-700 dark:text-slate-300">Informações Adicionais (opcional)</h4>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-xs font-medium text-slate-600 dark:text-slate-400">Preço de Entrada</label>
+                      <Input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        placeholder="R$ 0,00"
+                        value={newAsset.entryPrice}
+                        onChange={(e) => setNewAsset({ ...newAsset, entryPrice: parseFloat(e.target.value) || 0 })}
+                        data-testid="asset-entry-price-input"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-medium text-slate-600 dark:text-slate-400">Preço Teto</label>
+                      <Input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        placeholder="R$ 0,00"
+                        value={newAsset.ceilingPrice}
+                        onChange={(e) => setNewAsset({ ...newAsset, ceilingPrice: parseFloat(e.target.value) || 0 })}
+                        data-testid="asset-ceiling-price-input"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-medium text-slate-600 dark:text-slate-400">Data Início Locação</label>
+                      <Input
+                        type="date"
+                        value={newAsset.rentalStartDate}
+                        onChange={(e) => setNewAsset({ ...newAsset, rentalStartDate: e.target.value })}
+                        data-testid="asset-rental-start-input"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-medium text-slate-600 dark:text-slate-400">Data Fim Locação</label>
+                      <Input
+                        type="date"
+                        value={newAsset.rentalEndDate}
+                        onChange={(e) => setNewAsset({ ...newAsset, rentalEndDate: e.target.value })}
+                        data-testid="asset-rental-end-input"
+                      />
+                    </div>
+                  </div>
+                </div>
+                
                 <Button onClick={handleAddAsset} className="w-full" data-testid="create-asset-button">
                   Adicionar Ativo
                 </Button>
