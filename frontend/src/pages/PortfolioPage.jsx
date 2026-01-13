@@ -266,14 +266,52 @@ export default function PortfolioPage() {
                               {asset.ticker}
                             </div>
                             <div className="text-sm text-slate-500">
-                              {asset.name || CATEGORIES.find(c => c.value === asset.category)?.label}
+                              {asset.name || 'Nome não disponível'}
                             </div>
                           </div>
                           <div className="text-right mr-4">
-                            <div className="font-medium">
-                              <BlurValue value={formatPercent(asset.targetAllocation || 0)} />
-                            </div>
-                            <div className="text-sm text-slate-500">Alocação alvo</div>
+                            {editingAssetId === asset.id ? (
+                              <div className="flex items-center gap-2">
+                                <Input
+                                  type="number"
+                                  min="0"
+                                  max="100"
+                                  step="0.1"
+                                  value={editAllocation}
+                                  onChange={(e) => setEditAllocation(parseFloat(e.target.value) || 0)}
+                                  className="w-20"
+                                  data-testid={`edit-allocation-${asset.ticker}`}
+                                />
+                                <Button
+                                  size="sm"
+                                  onClick={() => handleUpdateAllocation(asset.id, editAllocation)}
+                                  data-testid={`save-allocation-${asset.ticker}`}
+                                >
+                                  Salvar
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => setEditingAssetId(null)}
+                                >
+                                  Cancelar
+                                </Button>
+                              </div>
+                            ) : (
+                              <div
+                                className="cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700 p-2 rounded"
+                                onClick={() => {
+                                  setEditingAssetId(asset.id);
+                                  setEditAllocation(asset.targetAllocation || 0);
+                                }}
+                                data-testid={`allocation-${asset.ticker}`}
+                              >
+                                <div className="font-medium">
+                                  <BlurValue value={formatPercent(asset.targetAllocation || 0)} />
+                                </div>
+                                <div className="text-xs text-slate-400">Clique para editar</div>
+                              </div>
+                            )}
                           </div>
                           <Button
                             variant="ghost"
