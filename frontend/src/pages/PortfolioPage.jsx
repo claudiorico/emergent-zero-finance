@@ -52,22 +52,17 @@ export default function PortfolioPage() {
     
     setSearchingTicker(true);
     try {
-      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/prices/quote/${ticker}.SA`);
+      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/assets/info/${ticker}`);
       if (response.ok) {
         const data = await response.json();
-        // Buscar nome via Yahoo Finance info
-        const yfinance = await fetch(`https://query1.finance.yahoo.com/v1/finance/search?q=${ticker}.SA`);
-        if (yfinance.ok) {
-          const searchData = await yfinance.json();
-          if (searchData.quotes && searchData.quotes.length > 0) {
-            const name = searchData.quotes[0].longname || searchData.quotes[0].shortname || ticker;
-            setNewAsset(prev => ({ ...prev, name }));
-            toast.success('Informações do ativo encontradas!');
-          }
-        }
+        setNewAsset(prev => ({ ...prev, name: data.name }));
+        toast.success(`Ativo encontrado: ${data.name}`);
+      } else {
+        toast.error('Ativo não encontrado. Digite o nome manualmente.');
       }
     } catch (error) {
       console.error('Error searching ticker:', error);
+      toast.error('Erro ao buscar ativo. Digite o nome manualmente.');
     }
     setSearchingTicker(false);
   };
