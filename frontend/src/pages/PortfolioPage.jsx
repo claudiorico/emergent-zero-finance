@@ -25,8 +25,8 @@ export default function PortfolioPage() {
   const { fetchPrice } = usePrice();
   const [showNewPortfolio, setShowNewPortfolio] = useState(false);
   const [showNewAsset, setShowNewAsset] = useState(false);
-  const [editingAssetId, setEditingAssetId] = useState(null);
-  const [editAllocation, setEditAllocation] = useState(0);
+  const [editingAsset, setEditingAsset] = useState(null);
+  const [showEditDialog, setShowEditDialog] = useState(false);
   const [newPortfolio, setNewPortfolio] = useState({ name: '', category: '' });
   const [newAsset, setNewAsset] = useState({
     portfolioId: '',
