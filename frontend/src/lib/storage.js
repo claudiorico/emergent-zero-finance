@@ -9,6 +9,7 @@ class StorageService {
       assets: '++id, portfolioId, ticker, category',
       transactions: '++id, assetId, date, type',
       dividends: '++id, assetId, date',
+      assetHistory: '++id, ticker, deletedAt',
       settings: 'key'
     });
     this.encryptionKey = null;
