@@ -8,9 +8,10 @@ import { usePortfolio } from '@/contexts/PortfolioContext';
 import { toast } from 'sonner';
 
 export default function TransactionsPage() {
-  const { addTransaction } = usePortfolio();
+  const { addTransaction, addDividend } = usePortfolio();
   const [importing, setImporting] = useState(false);
-  const [previewData, setPreviewData] = useState([]);
+  const [previewTransactions, setPreviewTransactions] = useState([]);
+  const [previewDividends, setPreviewDividends] = useState([]);
 
   const handleFileUpload = async (event) => {
     const file = event.target.files?.[0];
@@ -18,24 +19,37 @@ export default function TransactionsPage() {
 
     setImporting(true);
     try {
-      const transactions = await parseB3File(file);
-      setPreviewData(transactions);
-      toast.success(`${transactions.length} transações encontradas no arquivo`);
+      const { transactions, dividends } = await parseB3File(file);
+      setPreviewTransactions(transactions);
+      setPreviewDividends(dividends);
+      toast.success(`${transactions.length} transações e ${dividends.length} proventos encontrados`);
     } catch (error) {
       toast.error('Erro ao processar arquivo: ' + error.message);
     }
     setImporting(false);
   };
 
-  const handleImportTransactions = async () => {
+  const handleRemoveTransaction = (id) => {
+    setPreviewTransactions(prev => prev.filter(t => t.id !== id));
+  };
+
+  const handleRemoveDividend = (id) => {
+    setPreviewDividends(prev => prev.filter(d => d.id !== id));
+  };
+
+  const handleImportAll = async () => {
     try {
-      for (const transaction of previewData) {
+      for (const transaction of previewTransactions) {
         await addTransaction(transaction);
       }
-      toast.success('Transações importadas com sucesso!');
-      setPreviewData([]);
+      for (const dividend of previewDividends) {
+        await addDividend(dividend);
+      }
+      toast.success(`${previewTransactions.length} transações e ${previewDividends.length} proventos importados!`);
+      setPreviewTransactions([]);
+      setPreviewDividends([]);
     } catch (error) {
-      toast.error('Erro ao importar transações: ' + error.message);
+      toast.error('Erro ao importar: ' + error.message);
     }
   };
 
