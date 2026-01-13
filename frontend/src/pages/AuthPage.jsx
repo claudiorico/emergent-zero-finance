@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,10 +9,18 @@ import { Shield, GoogleLogo } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 
 export default function AuthPage() {
-  const { login, register, loginWithGoogle } = useAuth();
+  const navigate = useNavigate();
+  const { user, login, register, loginWithGoogle } = useAuth();
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+
+  // Redirect automaticamente quando autenticado
+  useEffect(() => {
+    if (user) {
+      navigate('/dashboard');
+    }
+  }, [user, navigate]);
 
   const handleEmailLogin = async (e) => {
     e.preventDefault();
