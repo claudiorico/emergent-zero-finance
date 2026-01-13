@@ -36,25 +36,56 @@ export default function PortfolioPage() {
   const [searchingTicker, setSearchingTicker] = useState(false);
 
   const handleAddPortfolio = async () => {
-    if (!newPortfolioName.trim()) {
-      toast.error('Digite um nome para a carteira');
+    if (!newPortfolio.name.trim() || !newPortfolio.category) {
+      toast.error('Preencha nome e categoria da carteira');
       return;
     }
-    await addPortfolio({ name: newPortfolioName });
-    setNewPortfolioName('');
+    await addPortfolio(newPortfolio);
+    setNewPortfolio({ name: '', category: '' });
     setShowNewPortfolio(false);
     toast.success('Carteira criada com sucesso!');
   };
 
+  const searchTickerInfo = async (ticker) => {
+    if (!ticker || ticker.length < 4) return;
+    
+    setSearchingTicker(true);
+    try {
+      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/prices/quote/${ticker}.SA`);
+      if (response.ok) {
+        const data = await response.json();
+        // Buscar nome via Yahoo Finance info
+        const yfinance = await fetch(`https://query1.finance.yahoo.com/v1/finance/search?q=${ticker}.SA`);
+        if (yfinance.ok) {
+          const searchData = await yfinance.json();
+          if (searchData.quotes && searchData.quotes.length > 0) {
+            const name = searchData.quotes[0].longname || searchData.quotes[0].shortname || ticker;
+            setNewAsset(prev => ({ ...prev, name }));
+            toast.success('Informações do ativo encontradas!');
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Error searching ticker:', error);
+    }
+    setSearchingTicker(false);
+  };
+
   const handleAddAsset = async () => {
-    if (!newAsset.ticker || !newAsset.category) {
-      toast.error('Preencha todos os campos obrigatórios');
+    if (!newAsset.ticker || !newAsset.portfolioId) {
+      toast.error('Preencha ticker e selecione uma carteira');
       return;
     }
     await addAsset(newAsset);
-    setNewAsset({ portfolioId: '', ticker: '', name: '', category: '', targetAllocation: 0 });
+    setNewAsset({ portfolioId: '', ticker: '', name: '', targetAllocation: 0 });
     setShowNewAsset(false);
     toast.success('Ativo adicionado com sucesso!');
+  };
+
+  const handleUpdateAllocation = async (assetId, newAllocation) => {
+    await updateAsset(assetId, { targetAllocation: newAllocation });
+    setEditingAssetId(null);
+    toast.success('Alocação atualizada!');
   };
 
   const handleDeleteAsset = async (id) => {
