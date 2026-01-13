@@ -1,6 +1,44 @@
+import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { UploadSimple, FileXls } from '@phosphor-icons/react';
+import { parseB3File } from '@/lib/b3Import';
+import { usePortfolio } from '@/contexts/PortfolioContext';
+import { toast } from 'sonner';
 
 export default function TransactionsPage() {
+  const { addTransaction } = usePortfolio();
+  const [importing, setImporting] = useState(false);
+  const [previewData, setPreviewData] = useState([]);
+
+  const handleFileUpload = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setImporting(true);
+    try {
+      const transactions = await parseB3File(file);
+      setPreviewData(transactions);
+      toast.success(`${transactions.length} transações encontradas no arquivo`);
+    } catch (error) {
+      toast.error('Erro ao processar arquivo: ' + error.message);
+    }
+    setImporting(false);
+  };
+
+  const handleImportTransactions = async () => {
+    try {
+      for (const transaction of previewData) {
+        await addTransaction(transaction);
+      }
+      toast.success('Transações importadas com sucesso!');
+      setPreviewData([]);
+    } catch (error) {
+      toast.error('Erro ao importar transações: ' + error.message);
+    }
+  };
+
   return (
     <div className="space-y-8" data-testid="transactions-page">
       <div>
@@ -8,11 +46,94 @@ export default function TransactionsPage() {
           Movimentações
         </h1>
         <p className="text-slate-500 dark:text-slate-400">
-          Histórico de compras, vendas e transferências
+          Histórico de compras, vendas e importação B3
         </p>
       </div>
 
-      <Card>
+      <Card className="border-slate-200 dark:border-slate-800">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <FileXls size={24} className="text-emerald-600" />
+            Importar Extrato B3
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div className="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-lg p-8 text-center">
+              <UploadSimple size={48} className="mx-auto mb-4 text-slate-400" />
+              <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
+                Arraste um arquivo .xlsx do extrato B3 ou clique para selecionar
+              </p>
+              <label htmlFor="file-upload" className="cursor-pointer">
+                <Button asChild data-testid="upload-b3-button">
+                  <span>
+                    Selecionar Arquivo
+                  </span>
+                </Button>
+              </label>
+              <Input
+                id="file-upload"
+                type="file"
+                accept=".xlsx,.xls"
+                onChange={handleFileUpload}
+                className="hidden"
+                data-testid="file-input"
+              />
+            </div>
+
+            {importing && (
+              <div className="text-center text-slate-500">
+                Processando arquivo...
+              </div>
+            )}
+
+            {previewData.length > 0 && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-semibold">Preview ({previewData.length} transações)</h3>
+                  <Button onClick={handleImportTransactions} data-testid="confirm-import-button">
+                    Confirmar Importação
+                  </Button>
+                </div>
+                <div className="max-h-64 overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-lg">
+                  <table className="w-full">
+                    <thead className="bg-slate-50 dark:bg-slate-800 sticky top-0">
+                      <tr>
+                        <th className="px-4 py-2 text-left text-xs font-medium text-slate-600 dark:text-slate-400">Data</th>
+                        <th className="px-4 py-2 text-left text-xs font-medium text-slate-600 dark:text-slate-400">Tipo</th>
+                        <th className="px-4 py-2 text-left text-xs font-medium text-slate-600 dark:text-slate-400">Ticker</th>
+                        <th className="px-4 py-2 text-right text-xs font-medium text-slate-600 dark:text-slate-400">Qtd</th>
+                        <th className="px-4 py-2 text-right text-xs font-medium text-slate-600 dark:text-slate-400">Preço</th>
+                        <th className="px-4 py-2 text-right text-xs font-medium text-slate-600 dark:text-slate-400">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {previewData.map((t, idx) => (
+                        <tr key={idx} className="border-t border-slate-200 dark:border-slate-800">
+                          <td className="px-4 py-2 text-sm">{new Date(t.date).toLocaleDateString('pt-BR')}</td>
+                          <td className="px-4 py-2 text-sm">
+                            <span className={`px-2 py-1 rounded text-xs ${
+                              t.type === 'buy' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
+                            }`}>
+                              {t.type === 'buy' ? 'Compra' : 'Venda'}
+                            </span>
+                          </td>
+                          <td className="px-4 py-2 text-sm font-mono">{t.ticker}</td>
+                          <td className="px-4 py-2 text-sm text-right">{t.quantity}</td>
+                          <td className="px-4 py-2 text-sm text-right">R$ {t.price.toFixed(2)}</td>
+                          <td className="px-4 py-2 text-sm text-right">R$ {t.total.toFixed(2)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card className="border-slate-200 dark:border-slate-800">
         <CardHeader>
           <CardTitle>Histórico de Transações</CardTitle>
         </CardHeader>
