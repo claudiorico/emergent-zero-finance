@@ -122,11 +122,24 @@ export default function PortfolioPage() {
                 <div>
                   <label className="text-sm font-medium">Nome da Carteira</label>
                   <Input
-                    value={newPortfolioName}
-                    onChange={(e) => setNewPortfolioName(e.target.value)}
+                    value={newPortfolio.name}
+                    onChange={(e) => setNewPortfolio({ ...newPortfolio, name: e.target.value })}
                     placeholder="Ex: Ações Brasil"
                     data-testid="portfolio-name-input"
                   />
+                </div>
+                <div>
+                  <label className="text-sm font-medium">Categoria</label>
+                  <Select value={newPortfolio.category} onValueChange={(v) => setNewPortfolio({ ...newPortfolio, category: v })}>
+                    <SelectTrigger data-testid="portfolio-category-select">
+                      <SelectValue placeholder="Selecione uma categoria" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {CATEGORIES.map(c => (
+                        <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <Button onClick={handleAddPortfolio} className="w-full" data-testid="create-portfolio-button">
                   Criar Carteira
