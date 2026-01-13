@@ -16,6 +16,7 @@ export const PortfolioProvider = ({ children }) => {
   const [assets, setAssets] = useState([]);
   const [transactions, setTransactions] = useState([]);
   const [dividends, setDividends] = useState([]);
+  const [assetHistory, setAssetHistory] = useState([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
