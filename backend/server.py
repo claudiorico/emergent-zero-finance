@@ -184,6 +184,34 @@ async def search_assets(query: str):
         logger.error(f"Error searching assets: {str(e)}")
         return {"results": []}
 
+@api_router.get("/assets/info/{ticker}")
+async def get_asset_info(ticker: str):
+    try:
+        # Adiciona .SA para ativos brasileiros se não tiver sufixo
+        search_ticker = ticker
+        if not any(suffix in ticker.upper() for suffix in ['.SA', '.US', '.B']):
+            search_ticker = f"{ticker}.SA"
+        
+        stock = yf.Ticker(search_ticker)
+        info = stock.info
+        
+        if not info or 'symbol' not in info:
+            raise HTTPException(status_code=404, detail=f"Asset {ticker} not found")
+        
+        return {
+            "ticker": ticker,
+            "name": info.get('longName') or info.get('shortName') or ticker,
+            "currency": info.get('currency', 'BRL'),
+            "exchange": info.get('exchange', 'SAO'),
+            "sector": info.get('sector'),
+            "industry": info.get('industry')
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error fetching asset info for {ticker}: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 app.include_router(api_router)
 
 app.add_middleware(
