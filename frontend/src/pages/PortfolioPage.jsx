@@ -1,0 +1,248 @@
+import { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { usePortfolio } from '@/contexts/PortfolioContext';
+import { BlurValue, formatCurrency, formatPercent } from '@/components/BlurValue';
+import { Plus, Trash } from '@phosphor-icons/react';
+import { toast } from 'sonner';
+
+const CATEGORIES = [
+  { value: 'stocks', label: 'Ações' },
+  { value: 'fiis', label: 'Fundos Imobiliários' },
+  { value: 'funds', label: 'Fundos de Investimento' },
+  { value: 'fixed_income', label: 'Renda Fixa' },
+  { value: 'etfs', label: 'ETFs' },
+  { value: 'crypto', label: 'Criptoativos' },
+  { value: 'international', label: 'Internacional' },
+];
+
+export default function PortfolioPage() {
+  const { portfolios, assets, addPortfolio, addAsset, deleteAsset } = usePortfolio();
+  const [showNewPortfolio, setShowNewPortfolio] = useState(false);
+  const [showNewAsset, setShowNewAsset] = useState(false);
+  const [newPortfolioName, setNewPortfolioName] = useState('');
+  const [newAsset, setNewAsset] = useState({
+    portfolioId: '',
+    ticker: '',
+    name: '',
+    category: '',
+    targetAllocation: 0
+  });
+
+  const handleAddPortfolio = async () => {
+    if (!newPortfolioName.trim()) {
+      toast.error('Digite um nome para a carteira');
+      return;
+    }
+    await addPortfolio({ name: newPortfolioName });
+    setNewPortfolioName('');
+    setShowNewPortfolio(false);
+    toast.success('Carteira criada com sucesso!');
+  };
+
+  const handleAddAsset = async () => {
+    if (!newAsset.ticker || !newAsset.category) {
+      toast.error('Preencha todos os campos obrigatórios');
+      return;
+    }
+    await addAsset(newAsset);
+    setNewAsset({ portfolioId: '', ticker: '', name: '', category: '', targetAllocation: 0 });
+    setShowNewAsset(false);
+    toast.success('Ativo adicionado com sucesso!');
+  };
+
+  const handleDeleteAsset = async (id) => {
+    if (confirm('Deseja realmente excluir este ativo?')) {
+      await deleteAsset(id);
+      toast.success('Ativo excluído com sucesso!');
+    }
+  };
+
+  return (
+    <div className="space-y-8" data-testid="portfolio-page">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-2" style={{ fontFamily: 'Manrope, sans-serif' }}>
+            Portfólio
+          </h1>
+          <p className="text-slate-500 dark:text-slate-400">
+            Gerencie suas carteiras e ativos
+          </p>
+        </div>
+        <div className="flex gap-3">
+          <Dialog open={showNewPortfolio} onOpenChange={setShowNewPortfolio}>
+            <DialogTrigger asChild>
+              <Button data-testid="add-portfolio-button">
+                <Plus size={20} className="mr-2" />
+                Nova Carteira
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Nova Carteira</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4">
+                <div>
+                  <label className="text-sm font-medium">Nome da Carteira</label>
+                  <Input
+                    value={newPortfolioName}
+                    onChange={(e) => setNewPortfolioName(e.target.value)}
+                    placeholder="Ex: Ações Brasil"
+                    data-testid="portfolio-name-input"
+                  />
+                </div>
+                <Button onClick={handleAddPortfolio} className="w-full" data-testid="create-portfolio-button">
+                  Criar Carteira
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+
+          <Dialog open={showNewAsset} onOpenChange={setShowNewAsset}>
+            <DialogTrigger asChild>
+              <Button variant="outline" data-testid="add-asset-button">
+                <Plus size={20} className="mr-2" />
+                Novo Ativo
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Novo Ativo</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4">
+                <div>
+                  <label className="text-sm font-medium">Carteira</label>
+                  <Select value={newAsset.portfolioId} onValueChange={(v) => setNewAsset({ ...newAsset, portfolioId: v })}>
+                    <SelectTrigger data-testid="asset-portfolio-select">
+                      <SelectValue placeholder="Selecione uma carteira" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {portfolios.map(p => (
+                        <SelectItem key={p.id} value={p.id.toString()}>{p.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <label className="text-sm font-medium">Ticker</label>
+                  <Input
+                    value={newAsset.ticker}
+                    onChange={(e) => setNewAsset({ ...newAsset, ticker: e.target.value.toUpperCase() })}
+                    placeholder="Ex: PETR4"
+                    data-testid="asset-ticker-input"
+                  />
+                </div>
+                <div>
+                  <label className="text-sm font-medium">Nome (opcional)</label>
+                  <Input
+                    value={newAsset.name}
+                    onChange={(e) => setNewAsset({ ...newAsset, name: e.target.value })}
+                    placeholder="Ex: Petrobras"
+                    data-testid="asset-name-input"
+                  />
+                </div>
+                <div>
+                  <label className="text-sm font-medium">Categoria</label>
+                  <Select value={newAsset.category} onValueChange={(v) => setNewAsset({ ...newAsset, category: v })}>
+                    <SelectTrigger data-testid="asset-category-select">
+                      <SelectValue placeholder="Selecione uma categoria" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {CATEGORIES.map(c => (
+                        <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <label className="text-sm font-medium">Alocação Alvo (%)</label>
+                  <Input
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.1"
+                    value={newAsset.targetAllocation}
+                    onChange={(e) => setNewAsset({ ...newAsset, targetAllocation: parseFloat(e.target.value) })}
+                    data-testid="asset-allocation-input"
+                  />
+                </div>
+                <Button onClick={handleAddAsset} className="w-full" data-testid="create-asset-button">
+                  Adicionar Ativo
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
+      </div>
+
+      {portfolios.length === 0 ? (
+        <Card>
+          <CardContent className="py-12 text-center">
+            <p className="text-slate-500 dark:text-slate-400">
+              Nenhuma carteira cadastrada. Crie sua primeira carteira para começar!
+            </p>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="space-y-6">
+          {portfolios.map(portfolio => {
+            const portfolioAssets = assets.filter(a => a.portfolioId === portfolio.id);
+            const totalAllocation = portfolioAssets.reduce((sum, a) => sum + (a.targetAllocation || 0), 0);
+
+            return (
+              <Card key={portfolio.id} data-testid={`portfolio-card-${portfolio.id}`}>
+                <CardHeader>
+                  <CardTitle style={{ fontFamily: 'Manrope, sans-serif' }}>{portfolio.name}</CardTitle>
+                  <p className="text-sm text-slate-500">
+                    Alocação total: <BlurValue value={formatPercent(totalAllocation)} />
+                  </p>
+                </CardHeader>
+                <CardContent>
+                  {portfolioAssets.length === 0 ? (
+                    <p className="text-sm text-slate-500">Nenhum ativo nesta carteira</p>
+                  ) : (
+                    <div className="space-y-3">
+                      {portfolioAssets.map(asset => (
+                        <div
+                          key={asset.id}
+                          data-testid={`asset-row-${asset.ticker}`}
+                          className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800 rounded-lg"
+                        >
+                          <div className="flex-1">
+                            <div className="font-medium" style={{ fontFamily: 'JetBrains Mono, monospace' }}>
+                              {asset.ticker}
+                            </div>
+                            <div className="text-sm text-slate-500">
+                              {asset.name || CATEGORIES.find(c => c.value === asset.category)?.label}
+                            </div>
+                          </div>
+                          <div className="text-right mr-4">
+                            <div className="font-medium">
+                              <BlurValue value={formatPercent(asset.targetAllocation || 0)} />
+                            </div>
+                            <div className="text-sm text-slate-500">Alocação alvo</div>
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleDeleteAsset(asset.id)}
+                            data-testid={`delete-asset-${asset.ticker}`}
+                          >
+                            <Trash size={16} className="text-red-500" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
