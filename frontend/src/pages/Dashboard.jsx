@@ -78,7 +78,7 @@ export default function Dashboard() {
   };
 
   const StatCard = ({ title, value, icon: Icon, trend, trendValue }) => (
-    <Card data-testid={`stat-card-${title.toLowerCase().replace(/\s+/g, '-')}`}>
+    <Card data-testid={`stat-card-${title.toLowerCase().replace(/\s+/g, '-')}`} className="border-slate-200 dark:border-slate-800">
       <CardHeader className="flex flex-row items-center justify-between pb-2">
         <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">
           {title}
@@ -140,7 +140,7 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card data-testid="allocation-chart">
+        <Card data-testid="allocation-chart" className="border-slate-200 dark:border-slate-800">
           <CardHeader>
             <CardTitle style={{ fontFamily: 'Manrope, sans-serif' }}>Alocação por Categoria</CardTitle>
           </CardHeader>
@@ -173,7 +173,7 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card data-testid="performance-chart">
+        <Card data-testid="performance-chart" className="border-slate-200 dark:border-slate-800">
           <CardHeader>
             <CardTitle style={{ fontFamily: 'Manrope, sans-serif' }}>Performance Mensal</CardTitle>
           </CardHeader>
