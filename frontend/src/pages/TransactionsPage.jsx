@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { UploadSimple, FileXls } from '@phosphor-icons/react';
+import { UploadSimple, FileXls, Trash } from '@phosphor-icons/react';
 import { parseB3File } from '@/lib/b3Import';
 import { usePortfolio } from '@/contexts/PortfolioContext';
 import { toast } from 'sonner';
