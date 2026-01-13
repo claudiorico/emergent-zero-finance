@@ -285,6 +285,96 @@ export default function PortfolioPage() {
               </div>
             </DialogContent>
           </Dialog>
+
+          {/* Dialog de Edição de Ativo */}
+          <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+            <DialogContent className="max-w-2xl">
+              <DialogHeader>
+                <DialogTitle>Editar Ativo</DialogTitle>
+              </DialogHeader>
+              {editingAsset && (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-sm font-medium">Ticker</label>
+                      <Input value={editingAsset.ticker} disabled className="bg-slate-100" />
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium">Nome</label>
+                      <Input
+                        value={editingAsset.name}
+                        onChange={(e) => setEditingAsset({ ...editingAsset, name: e.target.value })}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-sm font-medium">Alocação Alvo (%)</label>
+                    <Input
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="0.1"
+                      value={editingAsset.targetAllocation}
+                      onChange={(e) => setEditingAsset({ ...editingAsset, targetAllocation: parseFloat(e.target.value) || 0 })}
+                    />
+                  </div>
+
+                  <div className="border-t pt-4">
+                    <h4 className="text-sm font-semibold mb-3">Informações Adicionais</h4>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-xs font-medium">Preço de Entrada</label>
+                        <Input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={editingAsset.entryPrice || 0}
+                          onChange={(e) => setEditingAsset({ ...editingAsset, entryPrice: parseFloat(e.target.value) || 0 })}
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-medium">Preço Teto</label>
+                        <Input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={editingAsset.ceilingPrice || 0}
+                          onChange={(e) => setEditingAsset({ ...editingAsset, ceilingPrice: parseFloat(e.target.value) || 0 })}
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-medium">Data Início Locação</label>
+                        <Input
+                          type="date"
+                          value={editingAsset.rentalStartDate || ''}
+                          onChange={(e) => setEditingAsset({ ...editingAsset, rentalStartDate: e.target.value })}
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-medium">Data Fim Locação</label>
+                        <Input
+                          type="date"
+                          value={editingAsset.rentalEndDate || ''}
+                          onChange={(e) => setEditingAsset({ ...editingAsset, rentalEndDate: e.target.value })}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <Button onClick={handleSaveEdit} className="flex-1">
+                      Salvar Alterações
+                    </Button>
+                    <Button variant="outline" onClick={() => setShowEditDialog(false)} className="flex-1">
+                      Cancelar
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </DialogContent>
+          </Dialog>
+
         </div>
       </div>
 
