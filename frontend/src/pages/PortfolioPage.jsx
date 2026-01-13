@@ -175,34 +175,27 @@ export default function PortfolioPage() {
                 </div>
                 <div>
                   <label className="text-sm font-medium">Ticker</label>
-                  <Input
-                    value={newAsset.ticker}
-                    onChange={(e) => setNewAsset({ ...newAsset, ticker: e.target.value.toUpperCase() })}
-                    placeholder="Ex: PETR4"
-                    data-testid="asset-ticker-input"
-                  />
+                  <div className="flex gap-2">
+                    <Input
+                      value={newAsset.ticker}
+                      onChange={(e) => setNewAsset({ ...newAsset, ticker: e.target.value.toUpperCase() })}
+                      onBlur={(e) => searchTickerInfo(e.target.value)}
+                      placeholder="Ex: PETR4"
+                      data-testid="asset-ticker-input"
+                      className="flex-1"
+                    />
+                    {searchingTicker && <div className="text-sm text-slate-500">Buscando...</div>}
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">Digite o ticker e aguarde a busca automática</p>
                 </div>
                 <div>
-                  <label className="text-sm font-medium">Nome (opcional)</label>
+                  <label className="text-sm font-medium">Nome</label>
                   <Input
                     value={newAsset.name}
                     onChange={(e) => setNewAsset({ ...newAsset, name: e.target.value })}
-                    placeholder="Ex: Petrobras"
+                    placeholder="Será preenchido automaticamente"
                     data-testid="asset-name-input"
                   />
-                </div>
-                <div>
-                  <label className="text-sm font-medium">Categoria</label>
-                  <Select value={newAsset.category} onValueChange={(v) => setNewAsset({ ...newAsset, category: v })}>
-                    <SelectTrigger data-testid="asset-category-select">
-                      <SelectValue placeholder="Selecione uma categoria" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {CATEGORIES.map(c => (
-                        <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
                 </div>
                 <div>
                   <label className="text-sm font-medium">Alocação Alvo (%)</label>
@@ -212,7 +205,7 @@ export default function PortfolioPage() {
                     max="100"
                     step="0.1"
                     value={newAsset.targetAllocation}
-                    onChange={(e) => setNewAsset({ ...newAsset, targetAllocation: parseFloat(e.target.value) })}
+                    onChange={(e) => setNewAsset({ ...newAsset, targetAllocation: parseFloat(e.target.value) || 0 })}
                     data-testid="asset-allocation-input"
                   />
                 </div>
