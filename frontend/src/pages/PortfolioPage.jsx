@@ -391,7 +391,7 @@ export default function PortfolioPage() {
                     <div>
                       <CardTitle style={{ fontFamily: 'Manrope, sans-serif' }}>{portfolio.name}</CardTitle>
                       <p className="text-sm text-slate-500 mt-1">
-                        Categoria: {CATEGORIES.find(c => c.value === portfolio.category)?.label || 'Não definida'}
+                        Categoria: {categories.find(c => c.value === portfolio.category)?.label || 'Não definida'}
                       </p>
                     </div>
                     <div className="text-right">
