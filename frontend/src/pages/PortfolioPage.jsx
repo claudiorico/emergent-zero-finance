@@ -7,12 +7,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { usePortfolio } from '@/contexts/PortfolioContext';
 import { usePrice } from '@/contexts/PriceContext';
 import { useCategories } from '@/hooks/useCategories';
+import { storage } from '@/lib/storage';
 import { BlurValue, formatCurrency, formatPercent } from '@/components/BlurValue';
 import { Plus, Trash, Pencil } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 
 export default function PortfolioPage() {
-  const { portfolios, assets, addPortfolio, addAsset, deleteAsset, updateAsset } = usePortfolio();
+  const { portfolios, assets, addPortfolio, addAsset, deleteAsset, updateAsset, loadData } = usePortfolio();
   const { fetchPrice } = usePrice();
   const { categories } = useCategories();
   const [showNewPortfolio, setShowNewPortfolio] = useState(false);
