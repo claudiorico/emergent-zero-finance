@@ -442,15 +442,34 @@ export default function PortfolioPage() {
               <Card key={portfolio.id} data-testid={`portfolio-card-${portfolio.id}`} className="border-slate-200 dark:border-slate-800">
                 <CardHeader>
                   <div className="flex items-center justify-between">
-                    <div>
-                      <CardTitle style={{ fontFamily: 'Manrope, sans-serif' }}>{portfolio.name}</CardTitle>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <CardTitle style={{ fontFamily: 'Manrope, sans-serif' }}>{portfolio.name}</CardTitle>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleEditPortfolio(portfolio)}
+                          data-testid={`edit-portfolio-${portfolio.id}`}
+                          className="h-6 w-6 p-0"
+                        >
+                          <Pencil size={14} className="text-slate-500" />
+                        </Button>
+                      </div>
                       <p className="text-sm text-slate-500 mt-1">
                         Categoria: {categories.find(c => c.value === portfolio.category)?.label || 'Não definida'}
                       </p>
+                      <div className="mt-2 inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-full">
+                        <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                          Alocação no Portfólio:
+                        </span>
+                        <span className="text-sm font-bold text-emerald-600">
+                          <BlurValue value={formatPercent(portfolio.targetAllocation || 0)} />
+                        </span>
+                      </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-sm text-slate-500">Alocação total</p>
-                      <p className="text-2xl font-bold text-emerald-600">
+                      <p className="text-xs text-slate-500">Ativos na carteira</p>
+                      <p className="text-2xl font-bold text-slate-700 dark:text-slate-300">
                         <BlurValue value={formatPercent(totalAllocation)} />
                       </p>
                     </div>
