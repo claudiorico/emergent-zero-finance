@@ -40,10 +40,45 @@ export default function PortfolioPage() {
       toast.error('Preencha nome e categoria da carteira');
       return;
     }
+    
+    // Validar alocação total
+    const currentTotal = portfolios.reduce((sum, p) => sum + (p.targetAllocation || 0), 0);
+    const newTotal = currentTotal + (newPortfolio.targetAllocation || 0);
+    
+    if (newTotal > 100) {
+      toast.error(`Alocação total ficaria em ${newTotal.toFixed(1)}%. Máximo permitido: 100%`);
+      return;
+    }
+    
     await addPortfolio(newPortfolio);
-    setNewPortfolio({ name: '', category: '' });
+    setNewPortfolio({ name: '', category: '', targetAllocation: 0 });
     setShowNewPortfolio(false);
     toast.success('Carteira criada com sucesso!');
+  };
+
+  const handleEditPortfolio = (portfolio) => {
+    setEditingPortfolio(portfolio);
+    setShowEditPortfolioDialog(true);
+  };
+
+  const handleSavePortfolioEdit = async () => {
+    // Validar alocação (excluindo a carteira atual)
+    const otherPortfoliosTotal = portfolios
+      .filter(p => p.id !== editingPortfolio.id)
+      .reduce((sum, p) => sum + (p.targetAllocation || 0), 0);
+    
+    const newTotal = otherPortfoliosTotal + (editingPortfolio.targetAllocation || 0);
+    
+    if (newTotal > 100) {
+      toast.error(`Alocação total ficaria em ${newTotal.toFixed(1)}%. Máximo permitido: 100%`);
+      return;
+    }
+    
+    await storage.db.portfolios.update(editingPortfolio.id, editingPortfolio);
+    await loadData();
+    setShowEditPortfolioDialog(false);
+    setEditingPortfolio(null);
+    toast.success('Carteira atualizada!');
   };
 
   const searchTickerInfo = async (ticker) => {
