@@ -192,6 +192,22 @@ export default function PortfolioPage() {
                     </SelectContent>
                   </Select>
                 </div>
+                <div>
+                  <label className="text-sm font-medium">Alocação no Portfólio Total (%)</label>
+                  <Input
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.1"
+                    value={newPortfolio.targetAllocation}
+                    onChange={(e) => setNewPortfolio({ ...newPortfolio, targetAllocation: parseFloat(e.target.value) || 0 })}
+                    placeholder="Ex: 30"
+                    data-testid="portfolio-allocation-input"
+                  />
+                  <p className="text-xs text-slate-500 mt-1">
+                    Quanto do seu portfólio total será alocado nesta carteira
+                  </p>
+                </div>
                 <Button onClick={handleAddPortfolio} className="w-full" data-testid="create-portfolio-button">
                   Criar Carteira
                 </Button>
