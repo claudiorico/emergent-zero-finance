@@ -439,6 +439,67 @@ export default function PortfolioPage() {
             </DialogContent>
           </Dialog>
 
+          {/* Dialog de Edição de Carteira */}
+          <Dialog open={showEditPortfolioDialog} onOpenChange={setShowEditPortfolioDialog}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Editar Carteira</DialogTitle>
+              </DialogHeader>
+              {editingPortfolio && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-sm font-medium">Nome da Carteira</label>
+                    <Input
+                      value={editingPortfolio.name}
+                      onChange={(e) => setEditingPortfolio({ ...editingPortfolio, name: e.target.value })}
+                      data-testid="edit-portfolio-name-input"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium">Categoria</label>
+                    <Select 
+                      value={editingPortfolio.category} 
+                      onValueChange={(v) => setEditingPortfolio({ ...editingPortfolio, category: v })}
+                    >
+                      <SelectTrigger data-testid="edit-portfolio-category-select">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {categories.map(c => (
+                          <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium">Alocação no Portfólio Total (%)</label>
+                    <Input
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="0.1"
+                      value={editingPortfolio.targetAllocation || 0}
+                      onChange={(e) => setEditingPortfolio({ ...editingPortfolio, targetAllocation: parseFloat(e.target.value) || 0 })}
+                      data-testid="edit-portfolio-allocation-input"
+                    />
+                    <p className="text-xs text-slate-500 mt-1">
+                      Total atual alocado (sem esta carteira): {(totalPortfolioAllocation - (portfolios.find(p => p.id === editingPortfolio.id)?.targetAllocation || 0)).toFixed(1)}%
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button onClick={handleSavePortfolioEdit} className="flex-1">
+                      Salvar Alterações
+                    </Button>
+                    <Button variant="outline" onClick={() => setShowEditPortfolioDialog(false)} className="flex-1">
+                      Cancelar
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </DialogContent>
+          </Dialog>
+
+
         </div>
       </div>
 
