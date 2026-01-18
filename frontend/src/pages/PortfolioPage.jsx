@@ -107,19 +107,25 @@ export default function PortfolioPage() {
       toast.error('Preencha ticker e selecione uma carteira');
       return;
     }
-    await addAsset(newAsset);
-    setNewAsset({ 
-      portfolioId: '', 
-      ticker: '', 
-      name: '', 
-      targetAllocation: 0,
-      entryPrice: 0,
-      ceilingPrice: 0,
-      rentalStartDate: '',
-      rentalEndDate: ''
-    });
-    setShowNewAsset(false);
-    toast.success('Ativo adicionado com sucesso!');
+    
+    try {
+      await addAsset(newAsset);
+      setNewAsset({ 
+        portfolioId: '', 
+        ticker: '', 
+        name: '', 
+        targetAllocation: 0,
+        entryPrice: 0,
+        ceilingPrice: 0,
+        rentalStartDate: '',
+        rentalEndDate: ''
+      });
+      setShowNewAsset(false);
+      toast.success('Ativo adicionado com sucesso!');
+    } catch (error) {
+      console.error('Error adding asset:', error);
+      toast.error('Erro ao adicionar ativo: ' + error.message);
+    }
   };
 
   const handleEditAsset = (asset) => {
