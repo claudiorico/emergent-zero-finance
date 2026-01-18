@@ -146,6 +146,8 @@ export default function PortfolioPage() {
     }
   };
 
+  const totalPortfolioAllocation = portfolios.reduce((sum, p) => sum + (p.targetAllocation || 0), 0);
+
   return (
     <div className="space-y-8" data-testid="portfolio-page">
       <div className="flex items-center justify-between">
@@ -158,6 +160,22 @@ export default function PortfolioPage() {
           </p>
         </div>
         <div className="flex gap-3">
+          <div className="flex flex-col items-end mr-4">
+            <span className="text-xs text-slate-500 dark:text-slate-400">Total Alocado</span>
+            <span className={`text-2xl font-bold ${
+              totalPortfolioAllocation > 100 ? 'text-red-600' : 
+              totalPortfolioAllocation === 100 ? 'text-emerald-600' : 
+              'text-amber-600'
+            }`}>
+              <BlurValue value={formatPercent(totalPortfolioAllocation)} />
+            </span>
+            {totalPortfolioAllocation > 100 && (
+              <span className="text-xs text-red-600">Excede 100%!</span>
+            )}
+            {totalPortfolioAllocation < 100 && totalPortfolioAllocation > 0 && (
+              <span className="text-xs text-amber-600">Falta alocar {(100 - totalPortfolioAllocation).toFixed(1)}%</span>
+            )}
+          </div>
           <Dialog open={showNewPortfolio} onOpenChange={setShowNewPortfolio}>
             <DialogTrigger asChild>
               <Button data-testid="add-portfolio-button">
