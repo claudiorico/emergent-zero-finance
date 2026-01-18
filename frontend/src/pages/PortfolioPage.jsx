@@ -18,8 +18,10 @@ export default function PortfolioPage() {
   const [showNewPortfolio, setShowNewPortfolio] = useState(false);
   const [showNewAsset, setShowNewAsset] = useState(false);
   const [editingAsset, setEditingAsset] = useState(null);
+  const [editingPortfolio, setEditingPortfolio] = useState(null);
   const [showEditDialog, setShowEditDialog] = useState(false);
-  const [newPortfolio, setNewPortfolio] = useState({ name: '', category: '' });
+  const [showEditPortfolioDialog, setShowEditPortfolioDialog] = useState(false);
+  const [newPortfolio, setNewPortfolio] = useState({ name: '', category: '', targetAllocation: 0 });
   const [newAsset, setNewAsset] = useState({
     portfolioId: '',
     ticker: '',
