@@ -21,17 +21,19 @@ export const AuthProvider = ({ children }) => {
       setLoading(false);
       
       // Auto-init storage for existing user
-      if (authUser && !storageReady) {
+      if (authUser) {
         try {
           await storage.init(authUser.uid);
           setStorageReady(true);
         } catch (error) {
           console.error('Error initializing storage:', error);
         }
+      } else {
+        setStorageReady(false);
       }
     });
     return unsubscribe;
-  }, [storageReady]);
+  }, []);
 
   const initStorage = async (password) => {
     await storage.init(password);
