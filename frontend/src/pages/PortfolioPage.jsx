@@ -154,6 +154,14 @@ export default function PortfolioPage() {
 
   const totalPortfolioAllocation = (portfolios || []).reduce((sum, p) => sum + (p.targetAllocation || 0), 0);
 
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-slate-500">Carregando portfólio...</div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8" data-testid="portfolio-page">
       <div className="flex items-center justify-between">
