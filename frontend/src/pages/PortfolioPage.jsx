@@ -152,7 +152,7 @@ export default function PortfolioPage() {
     }
   };
 
-  const totalPortfolioAllocation = portfolios.reduce((sum, p) => sum + (p.targetAllocation || 0), 0);
+  const totalPortfolioAllocation = (portfolios || []).reduce((sum, p) => sum + (p.targetAllocation || 0), 0);
 
   return (
     <div className="space-y-8" data-testid="portfolio-page">
