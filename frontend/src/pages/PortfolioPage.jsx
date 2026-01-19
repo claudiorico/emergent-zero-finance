@@ -489,7 +489,7 @@ export default function PortfolioPage() {
                       data-testid="edit-portfolio-allocation-input"
                     />
                     <p className="text-xs text-slate-500 mt-1">
-                      Total atual alocado (sem esta carteira): {(totalPortfolioAllocation - (portfolios.find(p => p.id === editingPortfolio.id)?.targetAllocation || 0)).toFixed(1)}%
+                      Total atual alocado (sem esta carteira): {((portfolios || []).find(p => p.id === editingPortfolio.id)?.targetAllocation || 0) > 0 ? (totalPortfolioAllocation - ((portfolios || []).find(p => p.id === editingPortfolio.id)?.targetAllocation || 0)).toFixed(1) : totalPortfolioAllocation.toFixed(1)}%
                     </p>
                   </div>
                   <div className="flex gap-2">
