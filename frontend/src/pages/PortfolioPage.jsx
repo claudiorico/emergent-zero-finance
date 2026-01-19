@@ -13,7 +13,7 @@ import { Plus, Trash, Pencil } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 
 export default function PortfolioPage() {
-  const { portfolios, assets, addPortfolio, addAsset, deleteAsset, updateAsset, loadData } = usePortfolio();
+  const { portfolios, assets, addPortfolio, addAsset, deleteAsset, updateAsset, loadData, loading } = usePortfolio();
   const { fetchPrice } = usePrice();
   const { categories } = useCategories();
   const [showNewPortfolio, setShowNewPortfolio] = useState(false);
