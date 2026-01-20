@@ -30,6 +30,9 @@ Aplicativo web de gestão de investimentos com foco total em privacidade (privac
   - Suporte a arquivos `negociacao-*.xlsx` e `movimentacao-*.xlsx`
   - Parse de transações (Compra, Venda, Bonificação, Resgate)
   - Parse de proventos (Dividendo, JCP, Rendimento, Juros, Aluguel)
+  - **NOVO:** Vinculação automática de transações a ativos existentes
+  - **NOVO:** Criação automática de ativos para tickers novos (com seleção de carteira)
+  - **NOVO:** Análise visual de tickers (novos vs cadastrados) antes da importação
 - [ ] Balanceamento inteligente com sugestões de compra/venda
 - [ ] Controle de Proventos (página dedicada)
 - [ ] Pré-cálculo de Imposto de Renda (IRPF) e DARF
@@ -60,15 +63,19 @@ Aplicativo web de gestão de investimentos com foco total em privacidade (privac
 
 ## O que foi implementado
 
-### 20/01/2026 - Parser B3 Atualizado
-- Atualizado `/app/frontend/src/lib/b3Import.js` para suportar novos formatos
-- Arquivo `negociacao-*.xlsx`: Headers "Data do Negócio", "Código de Negociação"
-- Arquivo `movimentacao-*.xlsx`: Headers "Entrada/Saída", "Data", "Movimentação", "Produto"
-- Novos tipos de transação: `bonus` (bonificação)
-- Novos tipos de provento: `rent` (rendimento FII), `interest` (juros), `loan` (aluguel de ações)
-- **Testado e funcionando**: 100% de sucesso nos testes automatizados
+### 20/01/2026 - Importação B3 com Vinculação a Carteiras
+- Implementado fluxo híbrido de importação:
+  1. Upload detecta tickers existentes vs novos
+  2. Tickers existentes são vinculados automaticamente aos ativos
+  3. Tickers novos exigem seleção de carteira (ou criação de nova)
+  4. Ativos são criados automaticamente com detecção de categoria (Ações, FIIs, etc.)
+  5. Transações e proventos salvos com `assetId` para vínculo correto
+- Adicionada coluna "Status" no preview mostrando "✓ Cadastrado" ou "● Novo"
+- Preservação de data original das transações (não sobrescreve com data atual)
+- Histórico de transações exibido após importação
 
 ### Anteriormente Implementado
+- Parser B3 com suporte a novos formatos de arquivo
 - Dashboard com cards de métricas e gráficos
 - Criação/gerenciamento de carteiras com alocação percentual
 - Adição/edição/exclusão de ativos
@@ -80,6 +87,7 @@ Aplicativo web de gestão de investimentos com foco total em privacidade (privac
 
 ### P0 - Crítico
 - [x] ~~Parser B3 para novos formatos~~ (CONCLUÍDO)
+- [x] ~~Vinculação de transações a carteiras/ativos~~ (CONCLUÍDO)
 
 ### P1 - Alta Prioridade
 - [ ] Exibir métricas calculadas nos cards de ativos (quantidade, valor investido, valor mercado, proventos)
