@@ -64,7 +64,9 @@ export const PortfolioProvider = ({ children }) => {
   const addTransaction = async (transaction) => {
     const id = await storage.db.transactions.add({
       ...transaction,
-      date: new Date().toISOString()
+      // Preserva a data original se existir, senão usa a data atual
+      date: transaction.date || new Date().toISOString(),
+      createdAt: new Date().toISOString()
     });
     await loadData();
     return id;
@@ -73,7 +75,9 @@ export const PortfolioProvider = ({ children }) => {
   const addDividend = async (dividend) => {
     const id = await storage.db.dividends.add({
       ...dividend,
-      date: new Date().toISOString()
+      // Preserva a data original se existir, senão usa a data atual
+      date: dividend.date || new Date().toISOString(),
+      createdAt: new Date().toISOString()
     });
     await loadData();
     return id;
