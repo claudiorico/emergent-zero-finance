@@ -42,18 +42,21 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     const result = await mockAuth.signInWithEmailAndPassword(email, password);
+    setUser(result.user);
     await initStorage(password);
     return result;
   };
 
   const register = async (email, password) => {
     const result = await mockAuth.createUserWithEmailAndPassword(email, password);
+    setUser(result.user);
     await initStorage(password);
     return result;
   };
 
   const loginWithGoogle = async () => {
     const result = await mockAuth.signInWithPopup();
+    setUser(result.user);
     const password = result.user.uid;
     await initStorage(password);
     return result;
