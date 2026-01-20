@@ -145,7 +145,203 @@ function parseNegociacaoFile(jsonData) {
   return { transactions, dividends: [] };
 }
 
-// Parser para arquivo de MOVIMENTAÇÃO
+// Parser para arquivo de MOVIMENTAÇÃO - Novo formato (movimentacao-*.xlsx)
+// Headers: Entrada/Saída, Data, Movimentação, Produto, Instituição, Quantidade, Preço unitário, Valor da Operação
+function parseMovimentacaoFileV2(jsonData, headers) {
+  const transactions = [];
+  const dividends = [];
+  
+  // Mapear índices das colunas
+  const colIndex = {
+    entradaSaida: headers.indexOf('entrada/saída'),
+    date: headers.indexOf('data'),
+    movimentacao: headers.indexOf('movimentação'),
+    produto: headers.indexOf('produto'),
+    instituicao: headers.indexOf('instituição'),
+    quantidade: headers.indexOf('quantidade'),
+    precoUnitario: headers.indexOf('preço unitário'),
+    valorOperacao: headers.indexOf('valor da operação')
+  };
+  
+  for (let i = 1; i < jsonData.length; i++) {
+    const row = jsonData[i];
+    if (!row || row.length < 5) continue;
+    
+    const dateStr = row[colIndex.date];
+    const movimentacao = row[colIndex.movimentacao];
+    const produto = row[colIndex.produto];
+    const quantidade = row[colIndex.quantidade];
+    const precoUnitario = row[colIndex.precoUnitario];
+    const valorOperacao = row[colIndex.valorOperacao];
+    
+    if (!dateStr || !produto) continue;
+    
+    const date = parseB3Date(dateStr);
+    const movimentacaoLower = String(movimentacao).toLowerCase();
+    
+    // Extrair ticker do produto (formato: "TICKER - Nome da empresa" ou "TICKER11L - Nome")
+    const tickerMatch = String(produto).match(/^([A-Z0-9]+)/i);
+    let ticker = tickerMatch ? tickerMatch[1].toUpperCase() : null;
+    
+    if (!ticker) continue;
+    
+    // Limpar sufixos do ticker (L para lote, etc.)
+    ticker = ticker.replace(/L$/, '');
+    
+    // Identificar tipo de movimentação
+    // PROVENTOS: Rendimento, Dividendo, JCP, Juros
+    if (movimentacaoLower.includes('dividendo')) {
+      const val = parseNumericValue(valorOperacao);
+      if (val > 0) {
+        dividends.push({
+          id: `div_${Date.now()}_${i}`,
+          date: date.toISOString(),
+          ticker,
+          type: 'dividend',
+          amount: val,
+          description: `${movimentacao} - ${produto}`
+        });
+      }
+    } 
+    else if (movimentacaoLower.includes('juros sobre capital') || movimentacaoLower === 'jcp') {
+      const val = parseNumericValue(valorOperacao);
+      if (val > 0) {
+        dividends.push({
+          id: `div_${Date.now()}_${i}`,
+          date: date.toISOString(),
+          ticker,
+          type: 'jcp',
+          amount: val,
+          description: `${movimentacao} - ${produto}`
+        });
+      }
+    }
+    else if (movimentacaoLower === 'rendimento') {
+      const val = parseNumericValue(valorOperacao);
+      if (val > 0) {
+        dividends.push({
+          id: `div_${Date.now()}_${i}`,
+          date: date.toISOString(),
+          ticker,
+          type: 'rent', // Rendimento de FIIs
+          amount: val,
+          description: `${movimentacao} - ${produto}`
+        });
+      }
+    }
+    else if (movimentacaoLower === 'juros') {
+      // Juros de títulos (Tesouro Direto, etc.)
+      const val = parseNumericValue(valorOperacao);
+      if (val > 0) {
+        dividends.push({
+          id: `div_${Date.now()}_${i}`,
+          date: date.toISOString(),
+          ticker,
+          type: 'interest',
+          amount: val,
+          description: `${movimentacao} - ${produto}`
+        });
+      }
+    }
+    else if (movimentacaoLower === 'empréstimo') {
+      // Aluguel de ações - ignorar linhas com quantidade e registrar apenas o valor
+      const val = parseNumericValue(valorOperacao);
+      if (val > 0) {
+        dividends.push({
+          id: `div_${Date.now()}_${i}`,
+          date: date.toISOString(),
+          ticker,
+          type: 'loan', // Aluguel de ações
+          amount: val,
+          description: `Aluguel de ações - ${produto}`
+        });
+      }
+    }
+    // TRANSAÇÕES: Compra, Venda, Transferência - Liquidação
+    else if (movimentacaoLower === 'compra') {
+      const qty = parseNumericValue(quantidade);
+      const prc = parseNumericValue(precoUnitario);
+      const val = parseNumericValue(valorOperacao);
+      
+      if (qty > 0 && prc > 0) {
+        transactions.push({
+          id: `txn_${Date.now()}_${i}`,
+          date: date.toISOString(),
+          type: 'buy',
+          ticker,
+          quantity: qty,
+          price: prc,
+          total: val || (qty * prc)
+        });
+      }
+    }
+    else if (movimentacaoLower.includes('transferência - liquidação')) {
+      // Liquidação de compra (usado em algumas corretoras)
+      const qty = parseNumericValue(quantidade);
+      const prc = parseNumericValue(precoUnitario);
+      const val = parseNumericValue(valorOperacao);
+      
+      if (qty > 0 && prc > 0) {
+        transactions.push({
+          id: `txn_${Date.now()}_${i}`,
+          date: date.toISOString(),
+          type: 'buy', // Liquidação geralmente é de compra
+          ticker,
+          quantity: qty,
+          price: prc,
+          total: val || (qty * prc)
+        });
+      }
+    }
+    // OUTROS: Bonificação, Resgate, Atualização - podem gerar transações
+    else if (movimentacaoLower === 'bonificação em ativos') {
+      const qty = parseNumericValue(quantidade);
+      if (qty > 0) {
+        transactions.push({
+          id: `txn_${Date.now()}_${i}`,
+          date: date.toISOString(),
+          type: 'bonus', // Bonificação (custo zero)
+          ticker,
+          quantity: qty,
+          price: 0,
+          total: 0
+        });
+      }
+    }
+    else if (movimentacaoLower === 'resgate') {
+      // Resgate de cotas (fundos, ETFs de renda fixa)
+      const qty = parseNumericValue(quantidade);
+      const prc = parseNumericValue(precoUnitario);
+      const val = parseNumericValue(valorOperacao);
+      
+      if (qty > 0) {
+        transactions.push({
+          id: `txn_${Date.now()}_${i}`,
+          date: date.toISOString(),
+          type: 'sell', // Resgate é uma venda
+          ticker,
+          quantity: qty,
+          price: prc || (val / qty) || 0,
+          total: val || (qty * prc)
+        });
+      }
+    }
+    // Ignorar: Transferência, Atualização, Reembolso (não afetam posição ou proventos)
+  }
+  
+  return { transactions, dividends };
+}
+
+// Helper para converter valores numéricos (trata '-' e valores inválidos)
+function parseNumericValue(value) {
+  if (value === null || value === undefined || value === '-' || value === '') {
+    return 0;
+  }
+  const num = parseFloat(value);
+  return isNaN(num) ? 0 : num;
+}
+
+// Parser para arquivo de MOVIMENTAÇÃO - Formato antigo
 function parseMovimentacaoFile(jsonData) {
   const transactions = [];
   const dividends = [];
