@@ -8,7 +8,7 @@ import { usePortfolio } from '@/contexts/PortfolioContext';
 import { toast } from 'sonner';
 
 export default function TransactionsPage() {
-  const { addTransaction, addDividend } = usePortfolio();
+  const { addTransaction, addDividend, transactions, dividends } = usePortfolio();
   const [importing, setImporting] = useState(false);
   const [previewTransactions, setPreviewTransactions] = useState([]);
   const [previewDividends, setPreviewDividends] = useState([]);
