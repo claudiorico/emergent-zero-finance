@@ -178,8 +178,20 @@ export default function TransactionsPage() {
                           <td className="px-4 py-2 text-sm">{new Date(d.date).toLocaleDateString('pt-BR')}</td>
                           <td className="px-4 py-2 text-sm font-mono">{d.ticker}</td>
                           <td className="px-4 py-2 text-sm">
-                            <span className="px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
-                              {d.type === 'jcp' ? 'JCP' : 'Dividendo'}
+                            <span className={`px-2 py-1 rounded text-xs ${
+                              d.type === 'dividend' ? 'bg-blue-100 text-blue-700' :
+                              d.type === 'jcp' ? 'bg-indigo-100 text-indigo-700' :
+                              d.type === 'rent' ? 'bg-emerald-100 text-emerald-700' :
+                              d.type === 'interest' ? 'bg-amber-100 text-amber-700' :
+                              d.type === 'loan' ? 'bg-purple-100 text-purple-700' :
+                              'bg-slate-100 text-slate-700'
+                            }`}>
+                              {d.type === 'dividend' ? 'Dividendo' : 
+                               d.type === 'jcp' ? 'JCP' : 
+                               d.type === 'rent' ? 'Rendimento' : 
+                               d.type === 'interest' ? 'Juros' : 
+                               d.type === 'loan' ? 'Aluguel' : 
+                               d.type}
                             </span>
                           </td>
                           <td className="px-4 py-2 text-sm">{d.description}</td>
