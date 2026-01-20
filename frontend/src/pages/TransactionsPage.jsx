@@ -128,9 +128,11 @@ export default function TransactionsPage() {
                           <td className="px-4 py-2 text-sm">{new Date(t.date).toLocaleDateString('pt-BR')}</td>
                           <td className="px-4 py-2 text-sm">
                             <span className={`px-2 py-1 rounded text-xs ${
-                              t.type === 'buy' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
+                              t.type === 'buy' ? 'bg-emerald-100 text-emerald-700' : 
+                              t.type === 'bonus' ? 'bg-purple-100 text-purple-700' :
+                              'bg-red-100 text-red-700'
                             }`}>
-                              {t.type === 'buy' ? 'Compra' : 'Venda'}
+                              {t.type === 'buy' ? 'Compra' : t.type === 'bonus' ? 'Bonificação' : 'Venda'}
                             </span>
                           </td>
                           <td className="px-4 py-2 text-sm font-mono">{t.ticker}</td>
