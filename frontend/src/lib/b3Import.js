@@ -11,51 +11,22 @@ export async function parseB3File(file) {
         const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
         const jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
         
-        const transactions = [];
-        const dividends = [];
+        // Detectar tipo de arquivo pela primeira linha (headers)
+        const headers = jsonData[0]?.map(h => String(h).toLowerCase()) || [];
         
-        for (let i = 1; i < jsonData.length; i++) {
-          const row = jsonData[i];
-          
-          if (!row || row.length < 6) continue;
-          
-          const [dateStr, operation, ticker, quantity, price, total] = row;
-          
-          if (!dateStr || !operation || !ticker) continue;
-          
-          const date = parseB3Date(dateStr);
-          const operationLower = String(operation).toLowerCase();
-          
-          // Detectar proventos
-          if (operationLower.includes('dividendo') || operationLower.includes('jcp') || 
-              operationLower.includes('rendimento') || operationLower.includes('provento')) {
-            dividends.push({
-              id: `div_${Date.now()}_${i}`,
-              date: date.toISOString(),
-              ticker: String(ticker).toUpperCase(),
-              type: operationLower.includes('jcp') ? 'jcp' : 'dividend',
-              amount: parseFloat(total) || parseFloat(price) || 0,
-              description: operation
-            });
-          } else if (operationLower.includes('compra') || operationLower.includes('venda')) {
-            // Transações normais
-            const type = operationLower.includes('compra') ? 'buy' : 'sell';
-            
-            if (quantity && price) {
-              transactions.push({
-                id: `txn_${Date.now()}_${i}`,
-                date: date.toISOString(),
-                type,
-                ticker: String(ticker).toUpperCase(),
-                quantity: parseFloat(quantity),
-                price: parseFloat(price),
-                total: parseFloat(total) || (parseFloat(quantity) * parseFloat(price))
-              });
-            }
-          }
+        let result;
+        if (headers.includes('entrada/saída') || headers.includes('movimentação')) {
+          // Arquivo de MOVIMENTAÇÃO
+          result = parseMovimentacaoFile(jsonData);
+        } else if (headers.includes('tipo de movimentação') || headers.includes('código de negociação')) {
+          // Arquivo de NEGOCIAÇÃO
+          result = parseNegociacaoFile(jsonData);
+        } else {
+          // Formato antigo (fallback)
+          result = parseLegacyFormat(jsonData);
         }
         
-        resolve({ transactions, dividends });
+        resolve(result);
       } catch (error) {
         reject(new Error('Erro ao processar arquivo: ' + error.message));
       }
@@ -67,6 +38,149 @@ export async function parseB3File(file) {
     
     reader.readAsArrayBuffer(file);
   });
+}
+
+// Parser para arquivo de NEGOCIAÇÃO
+function parseNegociacaoFile(jsonData) {
+  const transactions = [];
+  
+  for (let i = 1; i < jsonData.length; i++) {
+    const row = jsonData[i];
+    if (!row || row.length < 7) continue;
+    
+    const [dateStr, tipo, mercado, prazo, instituicao, ticker, quantidade, preco, valor] = row;
+    
+    if (!dateStr || !ticker) continue;
+    
+    const date = parseB3Date(dateStr);
+    const tipoLower = String(tipo).toLowerCase();
+    const type = tipoLower.includes('compra') ? 'buy' : 'sell';
+    
+    if (quantidade && preco) {
+      // Extrair apenas o código do ticker (remove 'F' do mercado fracionário)
+      const cleanTicker = String(ticker).replace(/F$/, '');
+      
+      transactions.push({
+        id: `txn_${Date.now()}_${i}`,
+        date: date.toISOString(),
+        type,
+        ticker: cleanTicker.toUpperCase(),
+        quantity: parseFloat(quantidade),
+        price: parseFloat(preco),
+        total: parseFloat(valor) || (parseFloat(quantidade) * parseFloat(preco))
+      });
+    }
+  }
+  
+  return { transactions, dividends: [] };
+}
+
+// Parser para arquivo de MOVIMENTAÇÃO
+function parseMovimentacaoFile(jsonData) {
+  const transactions = [];
+  const dividends = [];
+  
+  for (let i = 1; i < jsonData.length; i++) {
+    const row = jsonData[i];
+    if (!row || row.length < 5) continue;
+    
+    const [entradaSaida, dateStr, movimentacao, produto, instituicao, quantidade, precoUnitario, valorOperacao] = row;
+    
+    if (!dateStr || !produto) continue;
+    
+    const date = parseB3Date(dateStr);
+    const movimentacaoLower = String(movimentacao).toLowerCase();
+    
+    // Extrair ticker do produto (formato: "PETR4 - Nome da empresa")
+    const tickerMatch = String(produto).match(/^([A-Z0-9]+)/);
+    const ticker = tickerMatch ? tickerMatch[1] : null;
+    
+    if (!ticker) continue;
+    
+    // Identificar tipo de movimentação
+    if (movimentacaoLower.includes('dividendo') || 
+        movimentacaoLower.includes('jcp') || 
+        movimentacaoLower.includes('juros sobre capital') ||
+        movimentacaoLower.includes('rendimento')) {
+      
+      const type = movimentacaoLower.includes('jcp') || movimentacaoLower.includes('juros sobre capital') 
+        ? 'jcp' 
+        : movimentacaoLower.includes('rendimento') ? 'rent' : 'dividend';
+      
+      dividends.push({
+        id: `div_${Date.now()}_${i}`,
+        date: date.toISOString(),
+        ticker: ticker.toUpperCase(),
+        type,
+        amount: parseFloat(valorOperacao) || 0,
+        description: movimentacao
+      });
+      
+    } else if (movimentacaoLower.includes('compra') || movimentacaoLower.includes('venda')) {
+      
+      const type = movimentacaoLower.includes('compra') ? 'buy' : 'sell';
+      
+      if (quantidade && precoUnitario) {
+        transactions.push({
+          id: `txn_${Date.now()}_${i}`,
+          date: date.toISOString(),
+          type,
+          ticker: ticker.toUpperCase(),
+          quantity: parseFloat(quantidade),
+          price: parseFloat(precoUnitario),
+          total: parseFloat(valorOperacao) || (parseFloat(quantidade) * parseFloat(precoUnitario))
+        });
+      }
+    }
+  }
+  
+  return { transactions, dividends };
+}
+
+// Parser para formato legado (antigo)
+function parseLegacyFormat(jsonData) {
+  const transactions = [];
+  const dividends = [];
+  
+  for (let i = 1; i < jsonData.length; i++) {
+    const row = jsonData[i];
+    if (!row || row.length < 6) continue;
+    
+    const [dateStr, operation, ticker, quantity, price, total] = row;
+    
+    if (!dateStr || !operation || !ticker) continue;
+    
+    const date = parseB3Date(dateStr);
+    const operationLower = String(operation).toLowerCase();
+    
+    if (operationLower.includes('dividendo') || operationLower.includes('jcp') || 
+        operationLower.includes('rendimento') || operationLower.includes('provento')) {
+      dividends.push({
+        id: `div_${Date.now()}_${i}`,
+        date: date.toISOString(),
+        ticker: String(ticker).toUpperCase(),
+        type: operationLower.includes('jcp') ? 'jcp' : 'dividend',
+        amount: parseFloat(total) || parseFloat(price) || 0,
+        description: operation
+      });
+    } else if (operationLower.includes('compra') || operationLower.includes('venda')) {
+      const type = operationLower.includes('compra') ? 'buy' : 'sell';
+      
+      if (quantity && price) {
+        transactions.push({
+          id: `txn_${Date.now()}_${i}`,
+          date: date.toISOString(),
+          type,
+          ticker: String(ticker).toUpperCase(),
+          quantity: parseFloat(quantity),
+          price: parseFloat(price),
+          total: parseFloat(total) || (parseFloat(quantity) * parseFloat(price))
+        });
+      }
+    }
+  }
+  
+  return { transactions, dividends };
 }
 
 function parseB3Date(dateStr) {
