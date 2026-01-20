@@ -53,7 +53,64 @@ export async function parseB3File(file) {
   });
 }
 
-// Parser para arquivo de NEGOCIAÇÃO
+// Parser para arquivo de NEGOCIAÇÃO - Novo formato (negociacao-*.xlsx)
+// Headers: Data do Negócio, Tipo de Movimentação, Mercado, Prazo/Vencimento, Instituição, Código de Negociação, Quantidade, Preço, Valor
+function parseNegociacaoFileV2(jsonData, headers) {
+  const transactions = [];
+  
+  // Mapear índices das colunas
+  const colIndex = {
+    date: headers.indexOf('data do negócio'),
+    tipo: headers.indexOf('tipo de movimentação'),
+    mercado: headers.indexOf('mercado'),
+    instituicao: headers.indexOf('instituição'),
+    ticker: headers.indexOf('código de negociação'),
+    quantidade: headers.indexOf('quantidade'),
+    preco: headers.indexOf('preço'),
+    valor: headers.indexOf('valor')
+  };
+  
+  for (let i = 1; i < jsonData.length; i++) {
+    const row = jsonData[i];
+    if (!row || row.length < 7) continue;
+    
+    const dateStr = row[colIndex.date];
+    const tipo = row[colIndex.tipo];
+    const ticker = row[colIndex.ticker];
+    const quantidade = row[colIndex.quantidade];
+    const preco = row[colIndex.preco];
+    const valor = row[colIndex.valor];
+    
+    if (!dateStr || !ticker) continue;
+    
+    const date = parseB3Date(dateStr);
+    const tipoLower = String(tipo).toLowerCase();
+    const type = tipoLower.includes('compra') ? 'buy' : 'sell';
+    
+    // Extrair apenas o código do ticker (remove 'F' do mercado fracionário e sufixos como 'L')
+    let cleanTicker = String(ticker).replace(/F$/, '').replace(/L$/, '');
+    
+    // Validar quantidade e preço
+    const qty = parseFloat(quantidade);
+    const prc = parseFloat(preco);
+    
+    if (!isNaN(qty) && qty > 0 && !isNaN(prc) && prc > 0) {
+      transactions.push({
+        id: `txn_${Date.now()}_${i}`,
+        date: date.toISOString(),
+        type,
+        ticker: cleanTicker.toUpperCase(),
+        quantity: qty,
+        price: prc,
+        total: parseFloat(valor) || (qty * prc)
+      });
+    }
+  }
+  
+  return { transactions, dividends: [] };
+}
+
+// Parser para arquivo de NEGOCIAÇÃO - Formato antigo
 function parseNegociacaoFile(jsonData) {
   const transactions = [];
   
