@@ -12,17 +12,30 @@ export async function parseB3File(file) {
         const jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
         
         // Detectar tipo de arquivo pela primeira linha (headers)
-        const headers = jsonData[0]?.map(h => String(h).toLowerCase()) || [];
+        const headers = jsonData[0]?.map(h => String(h).toLowerCase().trim()) || [];
         
         let result;
-        if (headers.includes('entrada/saída') || headers.includes('movimentação')) {
-          // Arquivo de MOVIMENTAÇÃO
+        
+        // Novo formato: arquivo de NEGOCIAÇÃO (negociacao-*.xlsx)
+        // Headers: Data do Negócio, Tipo de Movimentação, Mercado, Prazo/Vencimento, Instituição, Código de Negociação, Quantidade, Preço, Valor
+        if (headers.includes('data do negócio') && headers.includes('código de negociação')) {
+          result = parseNegociacaoFileV2(jsonData, headers);
+        }
+        // Novo formato: arquivo de MOVIMENTAÇÃO (movimentacao-*.xlsx)
+        // Headers: Entrada/Saída, Data, Movimentação, Produto, Instituição, Quantidade, Preço unitário, Valor da Operação
+        else if (headers.includes('entrada/saída') && headers.includes('movimentação') && headers.includes('produto')) {
+          result = parseMovimentacaoFileV2(jsonData, headers);
+        }
+        // Formato antigo de movimentação
+        else if (headers.includes('entrada/saída') || headers.includes('movimentação')) {
           result = parseMovimentacaoFile(jsonData);
-        } else if (headers.includes('tipo de movimentação') || headers.includes('código de negociação')) {
-          // Arquivo de NEGOCIAÇÃO
+        } 
+        // Formato antigo de negociação
+        else if (headers.includes('tipo de movimentação') || headers.includes('código de negociação')) {
           result = parseNegociacaoFile(jsonData);
-        } else {
-          // Formato antigo (fallback)
+        } 
+        // Formato legado (fallback)
+        else {
           result = parseLegacyFormat(jsonData);
         }
         
